@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purple Team Homelab — Build Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #080c0a;
+  --bg2:       #0d1410;
+  --bg3:       #111a14;
+  --border:    #1a2e1e;
+  --green:     #00e676;
+  --green-dim: #00803f;
+  --green-glow:#00e67640;
+  --cyan:      #00e5ff;
+  --orange:    #ff9100;
+  --red:       #ff1744;
+  --text:      #c8d8cb;
+  --text-dim:  #5a7a60;
+  --mono:      'Share Tech Mono', monospace;
+  --display:   'Orbitron', sans-serif;
+  --body:      'Exo 2', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  pointer-events: none; z-index: 9999;
+}
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9998; opacity: 0.4;
+}
+
+/* Nav */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(8,12,10,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.75rem 2rem;
+}
+.nav-logo { font-family: var(--display); font-size: 0.75rem; font-weight: 700; color: var(--green); letter-spacing: 0.15em; text-decoration: none; }
+.nav-links { display: flex; gap: 1.5rem; list-style: none; }
+.nav-links a { font-family: var(--mono); font-size: 0.65rem; color: var(--text-dim); text-decoration: none; letter-spacing: 0.15em; transition: color 0.2s; text-transform: uppercase; }
+.nav-links a:hover { color: var(--green); }
+
+/* Hero */
+.hero {
+  position: relative; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; padding: 4rem 2rem; overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 50%, #00e67608 0%, transparent 70%),
+    linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+  animation: gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+.hero-content { position: relative; z-index: 1; }
+.hero-badge { font-family:var(--mono); font-size:0.7rem; letter-spacing:0.3em; color:var(--green-dim); border:1px solid var(--green-dim); padding:0.3rem 1rem; margin-bottom:2rem; animation:fadeUp 0.6s ease both; text-transform:uppercase; display:inline-block; }
+.hero-title { font-family:var(--display); font-size:clamp(2.6rem,7vw,6rem); font-weight:900; line-height:1; color:#fff; text-shadow:0 0 40px var(--green-glow),0 0 80px var(--green-glow); animation:fadeUp 0.6s 0.1s ease both; letter-spacing: 0.02em; }
+.hero-title span { color:var(--green); text-shadow:0 0 20px var(--green),0 0 60px var(--green-glow); }
+.hero-sub { font-family:var(--mono); font-size:0.85rem; color:var(--text-dim); letter-spacing:0.15em; margin-top:1.2rem; animation:fadeUp 0.6s 0.2s ease both; }
+.hero-meta { display:flex; gap:2rem; margin-top:3rem; flex-wrap:wrap; justify-content:center; animation:fadeUp 0.6s 0.35s ease both; }
+.hero-meta-item { display:flex; flex-direction:column; align-items:center; gap:0.3rem; }
+.hero-meta-label { font-family:var(--mono); font-size:0.6rem; letter-spacing:0.25em; color:var(--text-dim); text-transform:uppercase; }
+.hero-meta-value { font-family:var(--mono); font-size:0.95rem; color:var(--green); text-shadow:0 0 10px var(--green-glow); }
+.hero-meta-value.alt { color:var(--cyan); text-shadow:0 0 10px rgba(0,229,255,0.4); }
+.hero-meta-value.warn { color:var(--orange); text-shadow:0 0 10px rgba(255,145,0,0.4); }
+.scroll-hint { position:absolute; bottom:2rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:0.5rem; animation:fadeUp 0.6s 0.6s ease both; z-index: 1; }
+.scroll-hint span { font-family:var(--mono); font-size:0.6rem; letter-spacing:0.3em; color:var(--text-dim); }
+.scroll-arrow { width:1px; height:40px; background:linear-gradient(var(--green),transparent); animation:scrollPulse 1.5s ease-in-out infinite; }
+@keyframes scrollPulse { 0%,100%{opacity:0.3;transform:scaleY(0.8)} 50%{opacity:1;transform:scaleY(1.2)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+/* Layout */
+.wrapper { max-width:1100px; margin:0 auto; padding:0 2rem; }
+section {
+  padding: 5rem 0; border-bottom: 1px solid var(--border);
+}
+.section-label { font-family:var(--mono); font-size:0.65rem; letter-spacing:0.4em; color:var(--green-dim); text-transform:uppercase; margin-bottom:0.75rem; }
+.section-title { font-family:var(--display); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; color:#fff; margin-bottom:2.5rem; line-height:1.2; }
+.section-title .accent { color:var(--green); }
+.lead { font-size:0.95rem; color:var(--text); margin-bottom:2rem; max-width: 75ch; }
+h3 { font-family:var(--display); font-size:1rem; font-weight:700; color:#fff; margin: 2.5rem 0 1rem; letter-spacing: 0.04em; }
+h3 .accent { color: var(--green); }
+h4 { font-family:var(--mono); font-size:0.78rem; color:var(--green); margin: 1.8rem 0 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; }
+p { margin-bottom: 1rem; font-size: 0.92rem; max-width: 75ch; }
+strong { color: #fff; font-weight: 600; }
+
+/* Topology SVG wrap */
+.topology { background: var(--bg2); border: 1px solid var(--border); padding: 1.5rem; margin: 1.5rem 0 2rem; border-radius: 2px; }
+.topology svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+/* Network cards */
+.network-map { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); margin: 2rem 0; }
+.vlan-card { background:var(--bg2); padding:1.5rem; position:relative; overflow:hidden; }
+.vlan-card::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; }
+.vlan-card.attacker::before { background:var(--orange); }
+.vlan-card.corp::before     { background:var(--green); }
+.vlan-card.soc::before      { background:var(--cyan); }
+.vlan-name { font-family:var(--display); font-size:0.7rem; font-weight:700; letter-spacing:0.15em; margin-bottom:0.75rem; }
+.attacker .vlan-name { color:var(--orange); }
+.corp     .vlan-name { color:var(--green); }
+.soc      .vlan-name { color:var(--cyan); }
+.vlan-subnet { font-family:var(--mono); font-size:1.05rem; color:#fff; margin-bottom:0.5rem; }
+.vlan-detail { font-family:var(--mono); font-size:0.7rem; color:var(--text-dim); line-height:1.8; }
+@media(max-width:640px){.network-map{grid-template-columns:1fr}}
+
+/* Phase blocks */
+.phase-list { display:flex; flex-direction:column; gap:3rem; margin-top: 2rem; }
+.phase {
+  display:grid; grid-template-columns:5rem 1fr; gap:2rem; align-items:start;
+}
+.phase-number { font-family:var(--display); font-size:3.5rem; font-weight:900; color:var(--bg3); line-height:1; text-align:right; -webkit-text-stroke:1px var(--green-dim); }
+.phase-title { font-family:var(--display); font-size:1.1rem; font-weight:700; color:#fff; margin-bottom:0.4rem; letter-spacing:0.05em; }
+.phase-subtitle { font-family:var(--mono); font-size:0.7rem; color:var(--green); letter-spacing:0.15em; margin-bottom:1rem; text-transform:uppercase; }
+.phase-desc { font-size:0.9rem; color:var(--text); margin-bottom:1.2rem; max-width:75ch; }
+@media(max-width:600px){.phase{grid-template-columns:1fr}.phase-number{text-align:left;font-size:2rem}}
+
+/* Code blocks */
+.code-block { background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--green-dim); position:relative; margin:1rem 0 1.5rem; overflow:hidden; }
+.code-block-header { display:flex; align-items:center; justify-content:space-between; padding:0.5rem 1rem; background:var(--bg3); border-bottom:1px solid var(--border); }
+.code-lang { font-family:var(--mono); font-size:0.6rem; color:var(--green-dim); letter-spacing:0.2em; text-transform:uppercase; }
+.code-dots { display:flex; gap:0.4rem; }
+.code-dots span { width:8px;height:8px;border-radius:50%; }
+.code-dots span:nth-child(1){background:#ff5f56}
+.code-dots span:nth-child(2){background:#ffbd2e}
+.code-dots span:nth-child(3){background:#27c93f}
+.code-block pre { font-family:var(--mono); font-size:0.78rem; line-height:1.7; color:#a8d5b0; padding:1.2rem 1.5rem; overflow-x:auto; white-space:pre; tab-size:4; }
+.code-block pre .cmd   { color:var(--green); }
+.code-block pre .flag  { color:var(--cyan); }
+.code-block pre .param { color:var(--orange); }
+.code-block pre .cmt   { color:var(--text-dim); font-style:italic; }
+.code-block pre .str   { color:#f48fb1; }
+.code-block pre .out   { color:var(--text-dim); }
+
+/* Callouts */
+.callout { border:1px solid; padding:1rem 1.5rem; margin:1.5rem 0; display:flex; gap:1rem; align-items:flex-start; font-family:var(--mono); font-size:0.8rem; line-height:1.6; }
+.callout.info    { border-color:var(--cyan);   color:var(--cyan);   background:rgba(0,229,255,0.04); }
+.callout.success { border-color:var(--green);  color:var(--green);  background:rgba(0,230,118,0.04); }
+.callout.warn    { border-color:var(--orange); color:var(--orange); background:rgba(255,145,0,0.04); }
+.callout.danger  { border-color:var(--red);    color:var(--red);    background:rgba(255,23,68,0.04); }
+.callout-icon { font-size:1.1rem; line-height:1; flex-shrink:0; margin-top:0.1rem; }
+.callout-text { color:var(--text); }
+.callout-text strong { color:inherit; }
+
+/* Tables */
+.table-wrap { overflow-x:auto; margin:1.5rem 0; border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:0.78rem; }
+thead tr { background:var(--bg3); border-bottom:1px solid var(--green-dim); }
+th { text-align:left; padding:0.7rem 1rem; color:var(--green); letter-spacing:0.1em; font-weight:normal; text-transform:uppercase; font-size:0.65rem; }
+td { padding:0.65rem 1rem; color:var(--text); border-bottom:1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background:rgba(0,230,118,0.03); }
+td.mono-val { color:#a8d5b0; }
+td.highlight { color:var(--green); }
+td.warn { color: var(--orange); }
+td.danger { color: var(--red); }
+td.info { color: var(--cyan); }
+
+/* Rule list — for pfSense rules */
+.rule-list { font-family:var(--mono); font-size:0.78rem; background: var(--bg2); border: 1px solid var(--border); margin: 1rem 0; }
+.rule-row { display: grid; grid-template-columns: 50px 70px 1.2fr 1.2fr 1fr 1fr; gap: 0.5rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); align-items: center; }
+.rule-row:last-child { border-bottom: none; }
+.rule-row.head { background: var(--bg3); color: var(--green); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.rule-row .pass  { color: var(--green); }
+.rule-row .block { color: var(--red); }
+.rule-row .num   { color: var(--text-dim); }
+.rule-row .src,
+.rule-row .dst   { color: #a8d5b0; }
+.rule-row .port  { color: var(--orange); }
+.rule-row .note  { color: var(--text-dim); font-style: italic; font-size: 0.7rem; }
+@media(max-width: 700px) {
+  .rule-row { grid-template-columns: 1fr; gap: 0.2rem; }
+}
+
+/* Timeline */
+.timeline { position:relative; padding-left:2rem; margin-top: 2rem; }
+.timeline::before { content:''; position:absolute; left:0;top:0;bottom:0; width:1px; background:linear-gradient(var(--green),var(--border),transparent); }
+.tl-item { position:relative; padding:0 0 2rem 2rem; }
+.tl-item.visible { opacity:1; transform:translateX(0); }
+.tl-item::before { content:''; position:absolute; left:-4px;top:6px; width:9px;height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+.tl-step { font-family:var(--mono); font-size:0.65rem; color:var(--green-dim); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:0.3rem; }
+.tl-action { font-family:var(--body); font-size:0.95rem; color:#fff; font-weight:600; margin-bottom:0.3rem; }
+.tl-result { font-family:var(--mono); font-size:0.78rem; color:var(--green); }
+
+/* Takeaways */
+.takeaways-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); margin-top: 2rem; }
+.takeaway-card { background:var(--bg2); padding:1.8rem; position:relative; overflow:hidden; transition:background 0.3s; }
+.takeaway-card:hover { background:var(--bg3); }
+.takeaway-card::after { content:''; position:absolute; bottom:0;left:0;right:0; height:1px; background:linear-gradient(90deg,var(--green-dim),transparent); transform:scaleX(0); transform-origin:left; transition:transform 0.4s ease; }
+.takeaway-card:hover::after { transform:scaleX(1); }
+.takeaway-num   { font-family:var(--mono); font-size:0.65rem; color:var(--green-dim); letter-spacing:0.2em; margin-bottom:0.8rem; }
+.takeaway-title { font-family:var(--display); font-size:0.9rem; color:var(--green); font-weight:700; margin-bottom:0.6rem; letter-spacing:0.05em; }
+.takeaway-desc  { font-size:0.85rem; color:var(--text-dim); line-height:1.6; }
+
+/* Divider */
+.divider { display:flex; align-items:center; gap:1rem; margin:2.5rem 0 1.5rem; }
+.divider-line { flex:1; height:1px; background:var(--border); }
+.divider-text { font-family:var(--mono); font-size:0.6rem; color:var(--text-dim); letter-spacing:0.3em; text-transform:uppercase; white-space:nowrap; }
+
+/* Footer */
+footer { padding:3rem 2rem; text-align:center; border-top:1px solid var(--border); }
+footer .ft-logo { font-family:var(--display); font-size:0.75rem; color:var(--green-dim); letter-spacing:0.3em; margin-bottom:0.75rem; }
+footer p { font-family:var(--mono); font-size:0.65rem; color:var(--text-dim); letter-spacing:0.15em; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="#top" class="nav-logo">LAB::PURPLE-TEAM</a>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#budget">Budget</a></li>
+    <li><a href="#runbook">Runbook</a></li>
+    <li><a href="#pfsense">pfSense</a></li>
+    <li><a href="#wazuh">Wazuh</a></li>
+    <li><a href="#loop">Loop</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="top">
+  <div class="hero-content">
+    <div class="hero-badge">Cybersecurity Homelab · Build Guide</div>
+    <h1 class="hero-title">PURPLE <span>TEAM</span> LAB</h1>
+    <p class="hero-sub">// 32 GB Proxmox · single-NIC laptop · attack → detect → tune loop</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Profile</span>
+        <span class="hero-meta-value">Purple Team</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Host</span>
+        <span class="hero-meta-value alt">Laptop · 32 GB</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Hypervisor</span>
+        <span class="hero-meta-value">Proxmox VE 8</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Status</span>
+        <span class="hero-meta-value warn">BUILD-IN-PROGRESS</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="wrapper">
+    <div class="section-label">// 01 — ARCHITECTURE</div>
+    <h2 class="section-title">Three zones, <span class="accent">one host</span></h2>
+
+    <p class="lead">A single Proxmox host running four Linux bridges. <strong>vmbr0</strong> is the only one with a physical uplink — the laptop's NIC. <strong>vmbr1/2/3</strong> are internal-only (<code style="font-family:var(--mono);color:var(--green);">bridge-ports none</code>) so nothing leaves the host except through pfSense's WAN-side interface. pfSense is the only VM with feet in all four bridges; every packet between zones is routed and firewalled by it.</p>
+
+    <h4>// the core architecture of my security homelab</h4>
+    <p class="phase-desc">The lab doesn't sit on the same network as personal devices. A managed switch (Cisco 2950T-24) trunks two tagged VLANs upstream of everything: <strong style="color:var(--green);">VLAN 20</strong> carries personal traffic — the home Wi-Fi router with laptop and phone — and <strong style="color:var(--orange);">VLAN 10</strong> isolates the cybersecurity L&amp;D lab, which itself contains the Proxmox server. The switch tags every frame at the trunk port, so traffic from the lab can never bridge into VLAN 20 even if something inside Proxmox misbehaves. Everything in the diagrams below sits inside that single Proxmox box on the right.</p>
+
+    <div class="topology">
+      <svg viewBox="0 0 680 490" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Core architecture - physical home network with VLAN-separated cybersecurity lab">
+        <defs>
+          <marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <rect x="290" y="15" width="100" height="30" rx="15" fill="#0d1410" stroke="#5a7a60" stroke-width="0.7"/>
+        <text x="340" y="35" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Internet</text>
+
+        <line x1="340" y1="45" x2="340" y2="78" stroke="#5a7a60" stroke-width="1" opacity="0.6"/>
+
+        <rect x="265" y="78" width="150" height="54" rx="4" fill="#0d1410" stroke="#1a2e1e" stroke-width="0.7"/>
+        <text x="340" y="98" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="11" font-weight="700" fill="#c8d8cb" letter-spacing="0.05em">ISP MODEM / ROUTER</text>
+        <text x="340" y="115" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">192.168.1.1 · DHCP</text>
+        <text x="340" y="127" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">SSID broadcast disabled</text>
+
+        <line x1="340" y1="132" x2="340" y2="158" stroke="#5a7a60" stroke-width="1" opacity="0.6"/>
+
+        <rect x="240" y="158" width="200" height="46" rx="4" fill="#111a14" stroke="#5a7a60" stroke-width="0.8"/>
+        <text x="340" y="178" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="11" font-weight="700" fill="#c8d8cb" letter-spacing="0.05em">2950T-24 SWITCH</text>
+        <text x="340" y="195" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">VLAN trunk · 802.1Q tagging</text>
+
+        <line x1="290" y1="204" x2="175" y2="240" stroke="#00e676" stroke-width="1" opacity="0.55"/>
+        <line x1="390" y1="204" x2="505" y2="240" stroke="#ff9100" stroke-width="1" opacity="0.55"/>
+        <text x="218" y="226" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#00e676" letter-spacing="0.05em">tag 20</text>
+        <text x="462" y="226" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#ff9100" letter-spacing="0.05em">tag 10</text>
+
+        <rect x="20" y="240" width="310" height="230" rx="8" fill="#0a1a0c" stroke="#00e676" stroke-width="0.8"/>
+        <text x="40" y="262" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#00e676" letter-spacing="0.1em">VLAN 20</text>
+        <text x="40" y="280" font-family="Share Tech Mono, monospace" font-size="10" fill="#5a7a60" letter-spacing="0.05em">HOME NETWORK · personal use</text>
+
+        <rect x="145" y="296" width="80" height="38" rx="4" fill="#111a14" stroke="#00e676" stroke-width="0.6"/>
+        <text x="185" y="312" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">Home Wi-Fi</text>
+        <text x="185" y="326" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">router</text>
+
+        <line x1="120" y1="315" x2="145" y2="315" stroke="#5a7a60" stroke-width="0.8" opacity="0.7"/>
+        <line x1="185" y1="334" x2="185" y2="380" stroke="#5a7a60" stroke-width="0.8" opacity="0.7" stroke-dasharray="3 3"/>
+
+        <rect x="40" y="293" width="80" height="48" rx="4" fill="#0d1410" stroke="#00e676" stroke-width="0.5"/>
+        <text x="80" y="313" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">Personal</text>
+        <text x="80" y="327" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">laptop</text>
+
+        <rect x="155" y="380" width="60" height="55" rx="4" fill="#0d1410" stroke="#00e676" stroke-width="0.5"/>
+        <text x="185" y="402" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">Smart</text>
+        <text x="185" y="416" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">phone</text>
+
+        <text x="195" y="358" font-family="Share Tech Mono, monospace" font-size="8" fill="#5a7a60" letter-spacing="0.1em">wireless</text>
+
+        <rect x="350" y="240" width="310" height="230" rx="8" fill="#1a0e08" stroke="#ff9100" stroke-width="0.8"/>
+        <text x="370" y="262" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#ff9100" letter-spacing="0.1em">VLAN 10</text>
+        <text x="370" y="280" font-family="Share Tech Mono, monospace" font-size="10" fill="#5a7a60" letter-spacing="0.05em">CYBERSECURITY L&amp;D LAB · isolated</text>
+
+        <rect x="405" y="296" width="80" height="38" rx="4" fill="#111a14" stroke="#ff9100" stroke-width="0.6"/>
+        <text x="445" y="312" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">L&amp;D Wi-Fi</text>
+        <text x="445" y="326" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">router</text>
+
+        <line x1="485" y1="315" x2="510" y2="315" stroke="#5a7a60" stroke-width="0.8" opacity="0.7"/>
+        <line x1="445" y1="334" x2="445" y2="380" stroke="#00e676" stroke-width="1.2" opacity="0.85"/>
+
+        <rect x="510" y="291" width="100" height="48" rx="4" fill="#0d1410" stroke="#ff9100" stroke-width="0.5"/>
+        <text x="560" y="311" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">Management</text>
+        <text x="560" y="325" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">laptop</text>
+
+        <rect x="395" y="380" width="100" height="50" rx="4" fill="#082010" stroke="#00e676" stroke-width="1.5"/>
+        <text x="445" y="400" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="11" font-weight="700" fill="#00e676" letter-spacing="0.05em">PROXMOX</text>
+        <text x="445" y="416" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#c8d8cb">server · 32 G</text>
+
+        <text x="445" y="455" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#00e676" letter-spacing="0.05em">↓ core stack below lives here</text>
+      </svg>
+    </div>
+
+    <h4>// the core stack — top-down</h4>
+    <div class="topology">
+      <svg viewBox="0 0 680 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Core architecture stack of the security homelab">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- ============= LAYER 1: PURPLE FEEDBACK LOOP (top) ============= -->
+        <text x="24" y="20" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" fill="#b388ff" letter-spacing="0.18em">// PURPLE FEEDBACK LOOP</text>
+
+        <rect x="20" y="28" width="640" height="64" rx="6" fill="#170d24" stroke="#b388ff" stroke-width="0.7"/>
+
+        <rect x="36" y="44" width="135" height="32" rx="4" fill="#0d1410" stroke="#b388ff" stroke-width="0.5"/>
+        <text x="103" y="64" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Atomic Red Team</text>
+
+        <rect x="191" y="44" width="135" height="32" rx="4" fill="#0d1410" stroke="#b388ff" stroke-width="0.5"/>
+        <text x="258" y="64" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Sysmon · Telemetry</text>
+
+        <rect x="346" y="44" width="135" height="32" rx="4" fill="#0d1410" stroke="#b388ff" stroke-width="0.5"/>
+        <text x="413" y="64" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Wazuh · Detect</text>
+
+        <rect x="501" y="44" width="143" height="32" rx="4" fill="#0d1410" stroke="#b388ff" stroke-width="0.5"/>
+        <text x="572" y="64" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Tune · Re-run</text>
+
+        <line x1="174" y1="60" x2="188" y2="60" stroke="#b388ff" stroke-width="1.2" marker-end="url(#ar2)"/>
+        <line x1="329" y1="60" x2="343" y2="60" stroke="#b388ff" stroke-width="1.2" marker-end="url(#ar2)"/>
+        <line x1="484" y1="60" x2="498" y2="60" stroke="#b388ff" stroke-width="1.2" marker-end="url(#ar2)"/>
+
+        <text x="338" y="86" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">↻ loop until rule fires at high fidelity</text>
+
+        <!-- ============= LAYER 2: WORKLOADS ============= -->
+        <text x="24" y="116" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" fill="#5a7a60" letter-spacing="0.18em">// WORKLOADS</text>
+
+        <rect x="20" y="124" width="207" height="155" rx="6" fill="#1a0e08" stroke="#ff9100" stroke-width="0.8"/>
+        <text x="124" y="146" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#ff9100">ATTACKER</text>
+        <text x="124" y="162" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">offensive · 10.10.10.0/24</text>
+        <text x="124" y="190" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Kali Linux · 4G</text>
+        <text x="124" y="214" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Caldera · LXC</text>
+        <text x="124" y="238" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Sliver C2 · LXC</text>
+        <text x="124" y="266" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">Atomic Red Team source</text>
+
+        <rect x="237" y="124" width="206" height="155" rx="6" fill="#0a1a0c" stroke="#00e676" stroke-width="0.8"/>
+        <text x="340" y="146" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#00e676">CORP / TARGET</text>
+        <text x="340" y="162" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">enterprise sim · 10.10.20.0/24</text>
+        <text x="340" y="190" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">DC01 (Win 2022) · 4G</text>
+        <text x="340" y="214" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Win11 workstation · 4G</text>
+        <text x="340" y="238" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Linux web · LXC</text>
+        <text x="340" y="266" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">Sysmon-modular · Wazuh agents</text>
+
+        <rect x="453" y="124" width="207" height="155" rx="6" fill="#08161a" stroke="#00e5ff" stroke-width="0.8"/>
+        <text x="557" y="146" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#00e5ff">SOC</text>
+        <text x="557" y="162" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">defensive · 10.10.30.0/24</text>
+        <text x="557" y="190" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Wazuh manager · 12G</text>
+        <text x="557" y="214" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Velociraptor · LXC</text>
+        <text x="557" y="238" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Suricata IDS · LXC</text>
+        <text x="557" y="266" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9" fill="#5a7a60">14-day retention · custom rules</text>
+
+        <!-- ============= LAYER 3: NETWORK FABRIC ============= -->
+        <text x="24" y="303" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" fill="#5a7a60" letter-spacing="0.18em">// NETWORK FABRIC</text>
+
+        <rect x="20" y="311" width="640" height="50" rx="6" fill="#0d1410" stroke="#1a2e1e" stroke-width="0.7"/>
+
+        <rect x="36" y="324" width="120" height="24" rx="4" fill="#111a14" stroke="#00803f" stroke-width="0.6"/>
+        <text x="96" y="340" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">pfSense · router</text>
+
+        <rect x="172" y="324" width="115" height="24" rx="4" fill="#0d1410" stroke="#5a7a60" stroke-width="0.5"/>
+        <text x="229" y="340" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">vmbr0 · WAN</text>
+
+        <rect x="295" y="324" width="115" height="24" rx="4" fill="#1a0e08" stroke="#ff9100" stroke-width="0.5"/>
+        <text x="352" y="340" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">vmbr1 · ATK</text>
+
+        <rect x="418" y="324" width="115" height="24" rx="4" fill="#0a1a0c" stroke="#00e676" stroke-width="0.5"/>
+        <text x="475" y="340" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">vmbr2 · CORP</text>
+
+        <rect x="541" y="324" width="103" height="24" rx="4" fill="#08161a" stroke="#00e5ff" stroke-width="0.5"/>
+        <text x="592" y="340" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#c8d8cb">vmbr3 · SOC</text>
+
+        <!-- ============= LAYER 4: HYPERVISOR ============= -->
+        <text x="24" y="385" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" fill="#5a7a60" letter-spacing="0.18em">// HYPERVISOR</text>
+
+        <rect x="20" y="393" width="640" height="42" rx="6" fill="#0d1410" stroke="#1a2e1e" stroke-width="0.7"/>
+        <text x="340" y="419" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">
+          <tspan fill="#00e676">Proxmox VE 8.x</tspan>
+          <tspan fill="#5a7a60">  ·  </tspan>
+          <tspan fill="#c8d8cb">KVM + LXC</tspan>
+          <tspan fill="#5a7a60">  ·  </tspan>
+          <tspan fill="#c8d8cb">ZFS pool (ARC capped 4G)</tspan>
+          <tspan fill="#5a7a60">  ·  </tspan>
+          <tspan fill="#c8d8cb">templates + linked clones</tspan>
+        </text>
+
+        <!-- ============= LAYER 5: HARDWARE (foundation) ============= -->
+        <text x="24" y="459" font-family="Orbitron, sans-serif" font-size="10" font-weight="700" fill="#5a7a60" letter-spacing="0.18em">// HARDWARE</text>
+
+        <rect x="20" y="467" width="640" height="32" rx="6" fill="#0d1410" stroke="#1a2e1e" stroke-width="0.7"/>
+        <text x="340" y="487" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">
+          <tspan fill="#c8d8cb">Laptop chassis</tspan>
+          <tspan fill="#5a7a60">  ·  </tspan>
+          <tspan fill="#c8d8cb">32 GB RAM</tspan>
+          <tspan fill="#5a7a60">  ·  </tspan>
+          <tspan fill="#c8d8cb">NVMe SSD</tspan>
+          <tspan fill="#5a7a60">  ·  </tspan>
+          <tspan fill="#c8d8cb">single physical NIC</tspan>
+        </text>
+      </svg>
+    </div>
+
+    <p class="lead">Read it top-down: every Atomic Red Team detonation traces a path through all five layers — fired from the Attacker zone, observed by Sysmon-modular on a Corp host, pushed via the Wazuh agent across <code style="font-family:var(--mono);color:var(--green);">vmbr2 → pfSense → vmbr3</code>, indexed in the SOC, and tuned into a custom rule that runs again on the next iteration. Each layer below the top has exactly one job — the closer to the bottom, the less it changes between scenarios.</p>
+
+    <h4>// the network — zoomed in</h4>
+    <div class="topology">
+      <svg viewBox="0 0 680 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Purple-team homelab topology">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <rect x="290" y="10" width="100" height="30" rx="4" fill="#0d1410" stroke="#1a2e1e" stroke-width="0.5"/>
+        <text x="340" y="29" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="13" fill="#c8d8cb">Internet</text>
+
+        <line x1="340" y1="40" x2="340" y2="78" stroke="#5a7a60" stroke-width="1" opacity="0.6"/>
+
+        <rect x="20" y="78" width="640" height="342" rx="8" fill="#0d1410" stroke="#1a2e1e" stroke-width="0.5"/>
+        <text x="35" y="103" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#00e676" letter-spacing="0.05em">PROXMOX HOST</text>
+        <text x="35" y="120" font-family="Share Tech Mono, monospace" font-size="11" fill="#5a7a60">laptop · 32 GB · single NIC</text>
+        <text x="350" y="103" font-family="Share Tech Mono, monospace" font-size="11" fill="#5a7a60">vmbr0 · WAN</text>
+
+        <rect x="270" y="142" width="140" height="46" rx="4" fill="#111a14" stroke="#00803f" stroke-width="0.8"/>
+        <text x="340" y="163" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="12" font-weight="700" fill="#fff">pfSense</text>
+        <text x="340" y="180" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#5a7a60">router + firewall · 1G</text>
+
+        <line x1="340" y1="188" x2="340" y2="204" stroke="#5a7a60" stroke-width="1" opacity="0.6"/>
+        <line x1="140" y1="204" x2="540" y2="204" stroke="#5a7a60" stroke-width="1" opacity="0.6"/>
+        <line x1="140" y1="204" x2="140" y2="220" stroke="#5a7a60" stroke-width="1" opacity="0.6"/>
+        <line x1="340" y1="204" x2="340" y2="220" stroke="#5a7a60" stroke-width="1" opacity="0.6"/>
+        <line x1="540" y1="204" x2="540" y2="220" stroke="#5a7a60" stroke-width="1" opacity="0.6"/>
+
+        <rect x="65" y="220" width="150" height="170" rx="6" fill="#1a0e08" stroke="#ff9100" stroke-width="0.8"/>
+        <text x="140" y="244" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#ff9100">ATTACKER</text>
+        <text x="140" y="262" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#5a7a60">vmbr1 · 10.10.10.0/24</text>
+        <text x="140" y="294" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Kali Linux · 4G</text>
+        <text x="140" y="324" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Caldera · LXC</text>
+        <text x="140" y="354" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Sliver C2 · LXC</text>
+
+        <rect x="265" y="220" width="150" height="170" rx="6" fill="#0a1a0c" stroke="#00e676" stroke-width="0.8"/>
+        <text x="340" y="244" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#00e676">CORP / TARGET</text>
+        <text x="340" y="262" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#5a7a60">vmbr2 · 10.10.20.0/24</text>
+        <text x="340" y="294" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">DC01 · 4G</text>
+        <text x="340" y="324" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Win11 · 4G</text>
+        <text x="340" y="354" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Linux web · LXC</text>
+
+        <rect x="465" y="220" width="150" height="170" rx="6" fill="#08161a" stroke="#00e5ff" stroke-width="0.8"/>
+        <text x="540" y="244" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="13" font-weight="700" fill="#00e5ff">SOC</text>
+        <text x="540" y="262" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="10" fill="#5a7a60">vmbr3 · 10.10.30.0/24</text>
+        <text x="540" y="294" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Wazuh · 12G</text>
+        <text x="540" y="324" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Velociraptor · LXC</text>
+        <text x="540" y="354" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#c8d8cb">Suricata · LXC</text>
+
+        <text x="240" y="298" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#ff9100">Attack</text>
+        <line x1="218" y1="312" x2="262" y2="312" stroke="#ff9100" stroke-width="1.5" marker-end="url(#ar)"/>
+
+        <text x="440" y="298" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="11" fill="#00e5ff">Logs</text>
+        <line x1="418" y1="312" x2="462" y2="312" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#ar)"/>
+      </svg>
+    </div>
+
+    <div class="network-map">
+      <div class="vlan-card attacker">
+        <div class="vlan-name">// ATTACKER</div>
+        <div class="vlan-subnet">10.10.10.0/24</div>
+        <div class="vlan-detail">vmbr1 · internal-only<br>Kali · Caldera · Sliver C2<br>Atomic Red Team source</div>
+      </div>
+      <div class="vlan-card corp">
+        <div class="vlan-name">// CORP / TARGET</div>
+        <div class="vlan-subnet">10.10.20.0/24</div>
+        <div class="vlan-detail">vmbr2 · internal-only<br>DC01 (Win 2022) · Win11 WS<br>Linux web (LXC) · Sysmon-modular</div>
+      </div>
+      <div class="vlan-card soc">
+        <div class="vlan-name">// SOC</div>
+        <div class="vlan-subnet">10.10.30.0/24</div>
+        <div class="vlan-detail">vmbr3 · internal-only<br>Wazuh manager + indexer<br>Velociraptor · Suricata IDS</div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">◈</div>
+      <div class="callout-text"><strong>Feedback loop:</strong> Atomic Red Team detonates a MITRE technique on a Corp host → Sysmon-modular event hits the Wazuh agent → agent pushes to manager (port 1514/tcp) → analyst reviews fired rules in dashboard → tunes rule in <code style="color:var(--cyan);">local_rules.xml</code> → re-runs the same atomic test to confirm fire. The whole cycle takes minutes, not engagements.</div>
+    </div>
+  </div>
+</section>
+
+<section id="budget">
+  <div class="wrapper">
+    <div class="section-label">// 02 — MEMORY BUDGET</div>
+    <h2 class="section-title">Sized to <span class="accent">32 GB</span></h2>
+
+    <p class="lead">Cap Proxmox's ZFS ARC at 4 GB so it doesn't eat into VM memory, then run profiles rather than the whole lab at once. The full purple-team profile fits with no headroom; <strong>detect-tune</strong> and <strong>web-app pentest</strong> profiles leave 8–10 GB free for the host.</p>
+
+    <h4>// ZFS ARC cap (run once on Proxmox host)</h4>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-lang">bash · proxmox</div>
+      </div>
+<pre><span class="cmt"># Pin ZFS ARC to 4 GB instead of the default 50% of system RAM</span>
+<span class="cmd">echo</span> <span class="str">"options zfs zfs_arc_max=4294967296"</span> <span class="param">&gt;&gt;</span> /etc/modprobe.d/zfs.conf
+<span class="cmd">update-initramfs</span> <span class="param">-u</span>
+<span class="cmd">reboot</span></pre>
+    </div>
+
+    <h4>// Per-VM allocation</h4>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Type</th>
+            <th>Zone</th>
+            <th>RAM</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>pfSense</td><td>VM</td><td class="info">all</td><td class="highlight">1 G</td><td>Router · firewall · DHCP</td></tr>
+          <tr><td>Kali Linux</td><td>VM</td><td class="warn">attacker</td><td class="highlight">4 G</td><td>Attack workstation · Atomic Red Team source</td></tr>
+          <tr><td>Caldera</td><td>LXC</td><td class="warn">attacker</td><td class="highlight">512 M</td><td>MITRE C2 · adversary emulation</td></tr>
+          <tr><td>Sliver C2</td><td>LXC</td><td class="warn">attacker</td><td class="highlight">512 M</td><td>Manual C2 (Go-based, low overhead)</td></tr>
+          <tr><td>DC01 (Win Srv 2022)</td><td>VM</td><td>corp</td><td class="highlight">4 G</td><td>AD DS · DNS · Sysmon + Wazuh agent</td></tr>
+          <tr><td>Win11 workstation</td><td>VM</td><td>corp</td><td class="highlight">4 G</td><td>Domain-joined victim · linked clones</td></tr>
+          <tr><td>Linux web target</td><td>LXC</td><td>corp</td><td class="highlight">512 M</td><td>DVWA / Juice Shop / WebGoat rotation</td></tr>
+          <tr><td>Wazuh manager + indexer + dashboard</td><td>VM</td><td class="info">soc</td><td class="highlight">12 G</td><td>SIEM core (4 G OpenSearch heap)</td></tr>
+          <tr><td>Velociraptor</td><td>LXC</td><td class="info">soc</td><td class="highlight">512 M</td><td>Live IR · hunting · artifact collection</td></tr>
+          <tr><td>Suricata IDS</td><td>LXC</td><td class="info">soc</td><td class="highlight">512 M</td><td>Network IDS · feeds Wazuh via syslog</td></tr>
+          <tr><td>Proxmox host + ZFS ARC</td><td>—</td><td>—</td><td class="highlight">3 G</td><td>Hypervisor reserved</td></tr>
+          <tr><td colspan="3" style="text-align:right;color:var(--green);">FULL LAB TOTAL</td><td class="highlight">~30 G</td><td style="color:var(--orange);">tight — use for final integration runs only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>// Operating profiles</h4>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Profile</th>
+            <th>Components on</th>
+            <th>RAM used</th>
+            <th>When to use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="highlight">detect-tune</td><td>pfSense · Wazuh · DC01 · Win11</td><td>~22 G</td><td>Writing detections, tuning Sysmon rules</td></tr>
+          <tr><td class="highlight">web-pentest</td><td>pfSense · Kali · Wazuh · Linux web</td><td>~19 G</td><td>Web app exploitation against logged target</td></tr>
+          <tr><td class="highlight">ad-attack</td><td>pfSense · Kali · DC01 · Win11 · Wazuh</td><td>~26 G</td><td>Kerberoasting, ASREP, ACL paths, lateral</td></tr>
+          <tr><td class="highlight">full-loop</td><td>everything</td><td>~30 G</td><td>End-to-end purple validation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠</div>
+      <div class="callout-text"><strong>Templates over fresh installs:</strong> Build a single Win11 base with Sysmon-modular + Wazuh agent + GPO baked in, then create <code style="color:var(--orange);">linked clones</code> per scenario. Each clone uses ~2 GB of disk delta instead of 60 GB, and you can spin a fresh victim in 30 seconds. Same applies to the Linux web target.</div>
+    </div>
+  </div>
+</section>
+
+<section id="runbook">
+  <div class="wrapper">
+    <div class="section-label">// 03 — BUILD RUNBOOK</div>
+    <h2 class="section-title">Five days to a <span class="accent">working loop</span></h2>
+
+    <p class="lead">Run these in order. Each day produces something you can validate before moving on. By day 5 you have an end-to-end loop where running an Atomic Red Team test fires a rule in Wazuh.</p>
+
+    <div class="phase-list">
+
+      <div class="phase">
+        <div class="phase-number">00</div>
+        <div class="phase-content">
+          <div class="phase-title">Day 0 — Fresh Proxmox on the laptop</div>
+          <div class="phase-subtitle">// bare metal · ISO · post-install hardening</div>
+          <p class="phase-desc">Bare-metal Proxmox VE 8.x on the laptop's internal disk. Plan for a full disk wipe — Proxmox doesn't dual-boot cleanly with consumer Windows or stock Linux. Allow ~45 minutes including BIOS prep, install, and post-install hardening.</p>
+
+          <h4>// BIOS prep (before booting the USB)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Setting</th><th>Path (typical)</th><th>Set to</th></tr></thead>
+              <tbody>
+                <tr><td>Virtualization (VT-x / AMD-V)</td><td class="mono-val">Advanced → CPU</td><td class="highlight">enabled</td></tr>
+                <tr><td>IOMMU (VT-d / AMD-Vi)</td><td class="mono-val">Advanced → Chipset</td><td class="highlight">enabled</td></tr>
+                <tr><td>Secure Boot</td><td class="mono-val">Boot</td><td class="warn">disabled</td></tr>
+                <tr><td>Fast Boot</td><td class="mono-val">Boot</td><td class="warn">disabled</td></tr>
+                <tr><td>Boot mode</td><td class="mono-val">Boot</td><td>UEFI</td></tr>
+                <tr><td>USB boot priority</td><td class="mono-val">Boot order</td><td class="highlight">first</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>// Make the install USB</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · download iso</div>
+            </div>
+<pre><span class="cmt"># Latest stable ISO from proxmox.com/downloads (8 GB+ USB needed)</span>
+<span class="cmd">curl</span> <span class="param">-O</span> https://enterprise.proxmox.com/iso/proxmox-ve_8.4-1.iso
+<span class="cmd">sha256sum</span> proxmox-ve_8.4-1.iso  <span class="cmt"># compare to published hash on proxmox.com</span></pre>
+          </div>
+          <p class="phase-desc">Use <strong>Rufus</strong> (Windows) or <strong>balenaEtcher</strong> (cross-platform) to write the ISO. <strong style="color:var(--orange);">Set image mode to "DD"</strong> not "ISO" — the Proxmox installer needs raw image mode or it'll boot but fail to find install media.</p>
+
+          <h4>// Installer prompts (worth knowing in advance)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Prompt</th><th>Recommended answer</th></tr></thead>
+              <tbody>
+                <tr><td>Target disk</td><td class="mono-val">internal NVMe (full wipe)</td></tr>
+                <tr><td>Filesystem</td><td class="mono-val">ZFS (RAID0 for single disk)</td></tr>
+                <tr><td>Country / Timezone</td><td class="mono-val">Singapore / Asia/Singapore</td></tr>
+                <tr><td>Hostname (FQDN)</td><td class="mono-val">pve.lab.local</td></tr>
+                <tr><td>Management IP / mask</td><td class="mono-val">192.168.1.50 / 24 (your home LAN)</td></tr>
+                <tr><td>Gateway / DNS</td><td class="mono-val">192.168.1.1</td></tr>
+                <tr><td>Root password / email</td><td>strong, not reused</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">⚠</div>
+            <div class="callout-text"><strong>ZFS ARC eats RAM.</strong> Proxmox's default ZFS ARC takes up to 50% of system memory — on a 32 GB host that's 16 GB gone before any VM boots. The cap-to-4 GB command in the post-install block below is non-negotiable for this lab.</div>
+          </div>
+
+          <h4>// First-boot post-install (~5 minutes, SSH as root)</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · proxmox host</div>
+            </div>
+<pre><span class="cmt"># 1. Disable enterprise repo (paid-only)</span>
+<span class="cmd">sed</span> <span class="param">-i</span> <span class="str">'/^deb.*enterprise.proxmox/s/^/# /'</span> /etc/apt/sources.list.d/pve-enterprise.list
+<span class="cmd">sed</span> <span class="param">-i</span> <span class="str">'/^deb.*enterprise.proxmox/s/^/# /'</span> /etc/apt/sources.list.d/ceph.list 2&gt;/dev/null
+
+<span class="cmt"># 2. Enable no-subscription repo (free)</span>
+<span class="cmd">cat</span> <span class="param">&gt;</span> /etc/apt/sources.list.d/pve-no-subscription.list <span class="param">&lt;&lt;</span><span class="str">'EOF'</span>
+deb http://download.proxmox.com/debian/pve bookworm pve-no-subscription
+EOF
+
+<span class="cmt"># 3. Update + dist-upgrade</span>
+<span class="cmd">apt</span> update <span class="param">&amp;&amp;</span> <span class="cmd">apt</span> <span class="param">-y</span> dist-upgrade
+
+<span class="cmt"># 4. Suppress no-subscription nag (quality of life)</span>
+<span class="cmd">sed</span> <span class="param">-i.bak</span> <span class="str">"s/data.status !== 'Active'/false/g"</span> \
+  /usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js
+<span class="cmd">systemctl</span> restart pveproxy
+
+<span class="cmt"># 5. Cap ZFS ARC at 4 GB (do NOT skip on 32 GB host)</span>
+<span class="cmd">echo</span> <span class="str">"options zfs zfs_arc_max=4294967296"</span> <span class="param">&gt;&gt;</span> /etc/modprobe.d/zfs.conf
+<span class="cmd">update-initramfs</span> <span class="param">-u</span>
+
+<span class="cmt"># 6. Tooling</span>
+<span class="cmd">apt</span> <span class="param">-y</span> install qemu-guest-agent vim htop iftop tmux
+
+<span class="cmd">reboot</span></pre>
+          </div>
+
+          <div class="callout success">
+            <div class="callout-icon">✓</div>
+            <div class="callout-text"><strong>Day 0 done when:</strong> the web UI at <code>https://192.168.1.50:8006</code> loads with no subscription nag, <code>free -h</code> shows ZFS ARC under 4 GB, and <code>pveversion</code> reports the latest 8.x. Day 1 (bridges + pfSense) takes over from here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-number">01</div>
+        <div class="phase-content">
+          <div class="phase-title">Day 1 — Bridges &amp; pfSense</div>
+          <div class="phase-subtitle">// network · routing · isolation</div>
+          <p class="phase-desc">Three internal-only Linux bridges, then pfSense with one vNIC per bridge. By end of day, traffic between zones must traverse pfSense and DHCP must hand out addresses on each subnet.</p>
+
+          <h4>// /etc/network/interfaces — append</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">conf · proxmox</div>
+            </div>
+<pre><span class="cmd">auto</span> vmbr1
+<span class="cmd">iface</span> vmbr1 inet manual
+    <span class="param">bridge-ports</span> none
+    <span class="param">bridge-stp</span>   off
+    <span class="param">bridge-fd</span>    0
+    <span class="cmt"># ATTACKER zone — internal only</span>
+
+<span class="cmd">auto</span> vmbr2
+<span class="cmd">iface</span> vmbr2 inet manual
+    <span class="param">bridge-ports</span> none
+    <span class="param">bridge-stp</span>   off
+    <span class="param">bridge-fd</span>    0
+    <span class="cmt"># CORP / TARGET zone</span>
+
+<span class="cmd">auto</span> vmbr3
+<span class="cmd">iface</span> vmbr3 inet manual
+    <span class="param">bridge-ports</span> none
+    <span class="param">bridge-stp</span>   off
+    <span class="param">bridge-fd</span>    0
+    <span class="cmt"># SOC zone</span></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash</div>
+            </div>
+<pre><span class="cmd">ifreload</span> <span class="param">-a</span>   <span class="cmt"># or: systemctl restart networking</span>
+<span class="cmd">brctl</span> show     <span class="cmt"># confirm vmbr1/2/3 exist with no ports</span></pre>
+          </div>
+
+          <h4>// Download pfSense ISO into local:iso storage</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · proxmox host</div>
+            </div>
+<pre><span class="cmt"># Latest CE ISO from netgate.com (gz-compressed). Mirror URL may rotate —</span>
+<span class="cmt"># pick from atxfiles / nyifiles / sgpfiles whichever is closest.</span>
+<span class="cmd">cd</span> /var/lib/vz/template/iso/
+<span class="cmd">wget</span> https://atxfiles.netgate.com/mirror/downloads/pfSense-CE-2.7.2-RELEASE-amd64.iso.gz
+<span class="cmd">gunzip</span> pfSense-CE-2.7.2-RELEASE-amd64.iso.gz
+<span class="cmd">mv</span> pfSense-CE-2.7.2-RELEASE-amd64.iso pfSense.iso
+
+<span class="cmt"># Or via web UI: Datacenter → local → ISO Images → Upload</span></pre>
+          </div>
+
+          <h4>// Create the pfSense VM</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · proxmox</div>
+            </div>
+<pre><span class="cmd">qm</span> create <span class="flag">100</span> \
+  <span class="param">--name</span> pfsense \
+  <span class="param">--memory</span> 1024 <span class="param">--cores</span> 2 \
+  <span class="param">--net0</span> virtio,bridge=vmbr0 \
+  <span class="param">--net1</span> virtio,bridge=vmbr1 \
+  <span class="param">--net2</span> virtio,bridge=vmbr2 \
+  <span class="param">--net3</span> virtio,bridge=vmbr3 \
+  <span class="param">--scsihw</span> virtio-scsi-pci \
+  <span class="param">--scsi0</span> local-lvm:8 \
+  <span class="param">--ide2</span> local:iso/pfSense.iso,media=cdrom \
+  <span class="param">--ostype</span> other
+
+<span class="cmd">qm</span> start <span class="flag">100</span></pre>
+          </div>
+
+          <h4>// Boot + installer screens</h4>
+          <p class="phase-desc">Boot the VM and you'll get the FreeBSD-style installer. The screens below take you from boot to first login at the post-install console menu.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Installer screen</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>Copyright / Distribution Notice</td><td>Accept</td></tr>
+                <tr><td>Welcome — Install / Rescue Shell / Recover config.xml</td><td class="highlight">Install</td></tr>
+                <tr><td>Keymap Selection</td><td>Continue with default (US)</td></tr>
+                <tr><td>Partitioning</td><td class="highlight">Auto (ZFS)</td></tr>
+                <tr><td>ZFS Configuration → Pool Type</td><td class="mono-val">stripe (single virtio disk)</td></tr>
+                <tr><td>ZFS Configuration → Disks</td><td>Tick <code>vtbd0</code>, then F10 / Enter</td></tr>
+                <tr><td><strong>LAST CHANCE</strong> confirmation</td><td class="warn">YES — wipes the disk</td></tr>
+                <tr><td>Installation in progress</td><td>~2 minutes</td></tr>
+                <tr><td>Manual Configuration</td><td>No</td></tr>
+                <tr><td>Complete → Reboot</td><td>Reboot</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">⚠</div>
+            <div class="callout-text"><strong>Eject the installer ISO before reboot.</strong> If <code>ide2</code> still has the ISO mounted, the VM loops back into the installer instead of booting the freshly written disk. From the Proxmox host: <code style="color:var(--green);">qm set 100 --ide2 none</code>. Or in the GUI: VM 100 → Hardware → CD/DVD Drive → Edit → "Do not use any media" → OK.</div>
+          </div>
+
+          <h4>// First boot — console menu</h4>
+          <p class="phase-desc">After reboot, pfSense lands at this menu. Every step before the web GUI happens here.</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">console · pfSense 2.7.x</div>
+            </div>
+<pre><span class="out">*** Welcome to pfSense 2.7.x-RELEASE (amd64) on pfsense ***</span>
+
+  WAN (wan)       -&gt; vtnet0 -&gt; v4/DHCP4: <span class="flag">192.168.1.5/24</span>
+  LAN (lan)       -&gt; vtnet1 -&gt; v4: <span class="flag">192.168.1.1/24</span>
+  <span class="cmt">(no OPT1/OPT2 yet — you'll add these in step 1)</span>
+
+ 0) Logout (SSH only)        9)  pfTop
+ <span class="param">1) Assign Interfaces</span>        10) Filter Logs
+ <span class="param">2) Set interface(s) IP</span>      11) Restart webConfigurator
+ 3) Reset webConf password   12) PHP shell + pfSense tools
+ 4) Reset to factory         13) Update from console
+ 5) Reboot system            14) Disable Secure Shell (sshd)
+ 6) Halt system              15) Restore recent configuration
+ 7) Ping host                16) Restart PHP-FPM
+ 8) Shell
+
+Enter an option:</pre>
+          </div>
+
+          <h4>// Step 1 — Assign interfaces (option 1)</h4>
+          <p class="phase-desc">All four virtio NICs from <code>qm create</code> show up here, but only WAN and LAN are auto-assigned. Add OPT1 and OPT2 manually for CORP and SOC bridges.</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">console · option 1</div>
+            </div>
+<pre>Enter an option: <span class="cmd">1</span>
+
+<span class="out">Detected interfaces:
+  vtnet0  00:1c:a0:11:22:33  10000baseT &lt;full-duplex&gt;  ← vmbr0 (WAN)
+  vtnet1  00:1c:a0:11:22:34  10000baseT &lt;full-duplex&gt;  ← vmbr1 (Attacker)
+  vtnet2  00:1c:a0:11:22:35  10000baseT &lt;full-duplex&gt;  ← vmbr2 (Corp)
+  vtnet3  00:1c:a0:11:22:36  10000baseT &lt;full-duplex&gt;  ← vmbr3 (SOC)</span>
+
+Do VLANs need to be set up first? [n]: <span class="cmd">n</span>
+
+Enter the WAN interface name (or 'a' for auto-detect): <span class="cmd">vtnet0</span>
+Enter the LAN interface name: <span class="cmd">vtnet1</span>
+Enter the OPT1 interface name: <span class="cmd">vtnet2</span>
+Enter the OPT2 interface name: <span class="cmd">vtnet3</span>
+Enter the OPT3 interface name (or nothing if finished): <span class="cmt">[press enter]</span>
+
+The interfaces will be assigned as follows:
+   WAN  -&gt; vtnet0
+   LAN  -&gt; vtnet1
+   OPT1 -&gt; vtnet2
+   OPT2 -&gt; vtnet3
+
+Do you want to proceed? [y|n]: <span class="cmd">y</span></pre>
+          </div>
+
+          <div class="callout info">
+            <div class="callout-icon">◈</div>
+            <div class="callout-text"><strong>Why vtnet0 = WAN, vtnet1 = LAN, etc.:</strong> Proxmox's <code>qm create</code> assigns NICs in the order you wrote net0, net1, net2, net3. So vtnet0 is the first vNIC declared (vmbr0 = WAN), vtnet1 the second (vmbr1 = Attacker), and so on. If unsure, match the MAC against <code>qm config 100</code> on the Proxmox host.</div>
+          </div>
+
+          <h4>// Step 2 — Set IPs and DHCP (option 2, repeat per interface)</h4>
+          <p class="phase-desc">The example below configures LAN (Attacker). Repeat option 2 for OPT1 (CORP, 10.10.20.0/24) and OPT2 (SOC, 10.10.30.0/24) using the same pattern.</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">console · option 2 · LAN</div>
+            </div>
+<pre>Enter an option: <span class="cmd">2</span>
+
+  1 - WAN   (vtnet0 - dhcp, dhcp6)
+  2 - LAN   (vtnet1 - static)
+  3 - OPT1  (vtnet2)
+  4 - OPT2  (vtnet3)
+
+Enter the number of the interface you wish to configure: <span class="cmd">2</span>
+
+Configure IPv4 address LAN interface via DHCP? (y/n): <span class="cmd">n</span>
+Enter the new LAN IPv4 address: <span class="cmd">10.10.10.1</span>
+Enter the new LAN IPv4 subnet bit count: <span class="cmd">24</span>
+For a WAN, enter the new LAN IPv4 upstream gateway: <span class="cmt">[press enter — internal subnet]</span>
+Configure IPv6 via DHCP6? (y/n): <span class="cmd">n</span>
+Enter the new LAN IPv6 address: <span class="cmt">[press enter]</span>
+Do you want to enable the DHCP server on LAN? (y/n): <span class="cmd">y</span>
+Enter the start address of the IPv4 client range: <span class="cmd">10.10.10.100</span>
+Enter the end address of the IPv4 client range: <span class="cmd">10.10.10.200</span>
+Do you want to revert to HTTP as the webConfigurator protocol? (y/n): <span class="cmd">n</span>
+
+<span class="flag">Please wait while the changes are saved... done.
+Reloading filter... done.</span></pre>
+          </div>
+
+          <h4>// Step 3 — Reach the web GUI + setup wizard</h4>
+          <p class="phase-desc">Spin a temporary Ubuntu LXC on <code>vmbr1</code> (Attacker bridge) — it gets a DHCP lease in 10.10.10.100-200. From there, browse to <code>https://10.10.10.1</code>, accept the self-signed cert, log in as <strong>admin / pfsense</strong>. The Setup Wizard auto-launches:</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Wizard step</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>General Info</td><td>Hostname <code>pfsense</code>, Domain <code>lab.local</code>. DNS from upstream (DHCP).</td></tr>
+                <tr><td>Time Server</td><td>Default <code>pool.ntp.org</code>. Asia/Singapore timezone.</td></tr>
+                <tr><td>WAN Config</td><td>DHCP. <strong style="color:var(--orange);">Uncheck</strong> Block RFC1918 + Block Bogon — your home LAN is RFC1918, you'd block your own internet.</td></tr>
+                <tr><td>LAN Config</td><td>Already set in console — confirm 10.10.10.1/24.</td></tr>
+                <tr><td>Set Admin Password</td><td>Change from default. Strong, not reused.</td></tr>
+                <tr><td>Reload</td><td>Done — main dashboard appears.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>// Step 4 — Rename OPT1 / OPT2 to CORP / SOC</h4>
+          <p class="phase-desc"><strong>Interfaces → Assignments</strong>. Click each OPT entry, edit the description, save and apply. After this, the interface tabs read WAN / LAN / CORP / SOC instead of WAN / LAN / OPT1 / OPT2 — every alias and rule in section 04 uses these final names.</p>
+
+          <h4>// Final interface map (zone ↔ bridge ↔ address)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Interface</th><th>Bridge</th><th>Address</th><th>DHCP</th></tr></thead>
+              <tbody>
+                <tr><td>WAN</td><td class="mono-val">vtnet0 → vmbr0</td><td class="mono-val">DHCP from home router</td><td>—</td></tr>
+                <tr><td class="warn">ATTACKER</td><td class="mono-val">vtnet1 → vmbr1</td><td class="mono-val">10.10.10.1 / 24</td><td>10.10.10.100–200</td></tr>
+                <tr><td class="highlight">CORP</td><td class="mono-val">vtnet2 → vmbr2</td><td class="mono-val">10.10.20.1 / 24</td><td>10.10.20.100–200</td></tr>
+                <tr><td class="info">SOC</td><td class="mono-val">vtnet3 → vmbr3</td><td class="mono-val">10.10.30.1 / 24</td><td>10.10.30.100–200</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout info">
+            <div class="callout-icon">◈</div>
+            <div class="callout-text"><strong>Defaults that just work — and one that doesn't:</strong>
+              <span style="display:block;margin-top:0.5rem;"><strong style="color:var(--green);">✓ Unbound DNS Resolver</strong> — auto-binds to LAN/CORP/SOC interfaces. Lab clients use 10.10.x.1 as DNS, no extra config.</span>
+              <span style="display:block;margin-top:0.3rem;"><strong style="color:var(--green);">✓ Automatic Outbound NAT</strong> — pfSense auto-creates NAT rules for every internal subnet. Internet egress works on day 1 without touching <code>Firewall → NAT</code>.</span>
+              <span style="display:block;margin-top:0.3rem;"><strong style="color:var(--orange);">✗ OPT interfaces have NO default rules</strong> — LAN gets a default "allow LAN to any" rule, but CORP and SOC do <em>not</em>. Until section 04 rules are in place, traffic on those interfaces is dropped (DHCP still works because it answers below the rule layer). For the Day 1 smoke test, add a temporary <strong>"pass any → any"</strong> rule on CORP and SOC under <code>Firewall → Rules → CORP / SOC</code>, then delete those temp rules before applying the section 04 ruleset.</span>
+            </div>
+          </div>
+
+          <div class="callout success">
+            <div class="callout-icon">✓</div>
+            <div class="callout-text"><strong>Day 1 done when:</strong> a temporary Ubuntu LXC in each zone (vmbr1/2/3) gets a DHCP lease in the right subnet, can ping its pfSense gateway, and can reach the internet via WAN. Inter-zone routing comes in section 04.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-number">02</div>
+        <div class="phase-content">
+          <div class="phase-title">Day 2 — DC01 + Win11 templates</div>
+          <div class="phase-subtitle">// active directory · sysmon-modular · agents</div>
+          <p class="phase-desc">Build a Windows Server 2022 DC and a Win11 workstation as templates with Sysmon-modular and Wazuh agent already installed. Snapshot both. Future scenarios use linked clones.</p>
+
+          <h4>// Download ISOs</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · proxmox host</div>
+            </div>
+<pre><span class="cmt"># Windows Server 2022 (180-day evaluation) from Microsoft Eval Center</span>
+<span class="cmd">cd</span> /var/lib/vz/template/iso/
+<span class="cmd">wget</span> <span class="param">-O</span> winserver2022.iso <span class="str">'https://go.microsoft.com/fwlink/p/?LinkID=2195280'</span>
+
+<span class="cmt"># Windows 11 — manual download via microsoft.com/software-download/windows11</span>
+<span class="cmt"># (no direct wget URL — download in browser, scp/upload into this directory as win11.iso)</span>
+
+<span class="cmt"># virtio-win drivers — REQUIRED for Windows guests on KVM (disk + NIC won't appear without)</span>
+<span class="cmd">wget</span> https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso</pre>
+          </div>
+
+          <h4>// Create DC01 (VM 200) and Win11 (VM 201)</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · proxmox host</div>
+            </div>
+<pre><span class="cmt"># DC01 — Windows Server 2022, CORP zone</span>
+<span class="cmd">qm</span> create <span class="flag">200</span> \
+  <span class="param">--name</span> dc01 \
+  <span class="param">--memory</span> 4096 <span class="param">--cores</span> 2 \
+  <span class="param">--net0</span> virtio,bridge=vmbr2 \
+  <span class="param">--scsihw</span> virtio-scsi-pci \
+  <span class="param">--scsi0</span> local-lvm:60 \
+  <span class="param">--ide0</span> local:iso/winserver2022.iso,media=cdrom \
+  <span class="param">--ide2</span> local:iso/virtio-win.iso,media=cdrom \
+  <span class="param">--ostype</span> win11 <span class="param">--bios</span> ovmf <span class="param">--machine</span> q35 \
+  <span class="param">--efidisk0</span> local-lvm:1,format=raw,efitype=4m,pre-enrolled-keys=1 \
+  <span class="param">--tpmstate0</span> local-lvm:1,version=v2.0
+
+<span class="cmt"># Win11 — workstation, CORP zone (joins corp.local after DC01 is up)</span>
+<span class="cmd">qm</span> create <span class="flag">201</span> \
+  <span class="param">--name</span> win11 \
+  <span class="param">--memory</span> 4096 <span class="param">--cores</span> 2 \
+  <span class="param">--net0</span> virtio,bridge=vmbr2 \
+  <span class="param">--scsihw</span> virtio-scsi-pci \
+  <span class="param">--scsi0</span> local-lvm:60 \
+  <span class="param">--ide0</span> local:iso/win11.iso,media=cdrom \
+  <span class="param">--ide2</span> local:iso/virtio-win.iso,media=cdrom \
+  <span class="param">--ostype</span> win11 <span class="param">--bios</span> ovmf <span class="param">--machine</span> q35 \
+  <span class="param">--efidisk0</span> local-lvm:1,format=raw,efitype=4m,pre-enrolled-keys=1 \
+  <span class="param">--tpmstate0</span> local-lvm:1,version=v2.0
+
+<span class="cmd">qm</span> start <span class="flag">200</span> <span class="param">&amp;&amp;</span> <span class="cmd">qm</span> start <span class="flag">201</span></pre>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">⚠</div>
+            <div class="callout-text"><strong>Load virtio storage driver during Windows install.</strong> When the installer reaches <em>"Where do you want to install Windows?"</em>, no disks will appear — Windows doesn't know virtio out of the box. Click <strong>Load driver → Browse</strong> → second CD drive (virtio-win) → <code>amd64\2k22\viostor</code> for Server 2022 or <code>amd64\w11\viostor</code> for Win11 → Next. The 60 GB virtio disk appears. Repeat <strong>Load driver</strong> for <code>NetKVM</code> (network) before finishing the wizard. Eject both ISOs after first reboot: <code style="color:var(--green);">qm set 200 --ide0 none --ide2 none</code> and the same for 201.</div>
+          </div>
+
+          <h4>// DC01 promotion (PowerShell, after Win Srv 2022 install)</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">powershell · dc01</div>
+            </div>
+<pre><span class="cmt"># Static IP on CORP zone</span>
+<span class="cmd">New-NetIPAddress</span> <span class="param">-InterfaceAlias</span> <span class="str">'Ethernet0'</span> <span class="param">-IPAddress</span> 10.10.20.10 <span class="param">-PrefixLength</span> 24 <span class="param">-DefaultGateway</span> 10.10.20.1
+<span class="cmd">Set-DnsClientServerAddress</span> <span class="param">-InterfaceAlias</span> <span class="str">'Ethernet0'</span> <span class="param">-ServerAddresses</span> 127.0.0.1
+
+<span class="cmt"># Promote to DC — corp.local forest</span>
+<span class="cmd">Install-WindowsFeature</span> AD-Domain-Services <span class="param">-IncludeManagementTools</span>
+<span class="cmd">Install-ADDSForest</span> <span class="param">-DomainName</span> <span class="str">'corp.local'</span> <span class="param">-DomainNetbiosName</span> <span class="str">'CORP'</span> <span class="param">`</span>
+  <span class="param">-InstallDNS</span> <span class="param">-Force</span> <span class="param">`</span>
+  <span class="param">-SafeModeAdministratorPassword</span> (<span class="cmd">ConvertTo-SecureString</span> <span class="str">'Lab-DSRM-2026!'</span> <span class="param">-AsPlainText</span> <span class="param">-Force</span>)</pre>
+          </div>
+
+          <h4>// Win11 — join corp.local (after DC01 reboot completes)</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">powershell · win11</div>
+            </div>
+<pre><span class="cmt"># Static IP on CORP zone, point DNS at DC01 (required for domain lookup)</span>
+<span class="cmd">New-NetIPAddress</span> <span class="param">-InterfaceAlias</span> <span class="str">'Ethernet0'</span> <span class="param">-IPAddress</span> 10.10.20.20 <span class="param">-PrefixLength</span> 24 <span class="param">-DefaultGateway</span> 10.10.20.1
+<span class="cmd">Set-DnsClientServerAddress</span> <span class="param">-InterfaceAlias</span> <span class="str">'Ethernet0'</span> <span class="param">-ServerAddresses</span> 10.10.20.10
+
+<span class="cmt"># Join — prompts for CORP\Administrator credentials, reboots on success</span>
+<span class="cmd">Add-Computer</span> <span class="param">-DomainName</span> <span class="str">'corp.local'</span> <span class="param">-Credential</span> (<span class="cmd">Get-Credential</span> <span class="str">'CORP\Administrator'</span>) <span class="param">-Restart</span></pre>
+          </div>
+
+          <h4>// Sysmon-modular + Wazuh agent (post-reboot)</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">powershell · dc01 + win11</div>
+            </div>
+<pre><span class="cmt"># Sysmon + Olaf Hartong's modular config</span>
+<span class="cmd">New-Item</span> <span class="param">-Path</span> <span class="str">'C:\sysmon'</span> <span class="param">-ItemType</span> Directory <span class="param">-Force</span>
+<span class="cmd">Invoke-WebRequest</span> <span class="str">'https://download.sysinternals.com/files/Sysmon.zip'</span> <span class="param">-OutFile</span> <span class="str">'C:\sysmon\Sysmon.zip'</span>
+<span class="cmd">Invoke-WebRequest</span> <span class="str">'https://raw.githubusercontent.com/olafhartong/sysmon-modular/master/sysmonconfig.xml'</span> <span class="param">-OutFile</span> <span class="str">'C:\sysmon\sysmonconfig.xml'</span>
+<span class="cmd">Expand-Archive</span> <span class="str">'C:\sysmon\Sysmon.zip'</span> <span class="param">-DestinationPath</span> <span class="str">'C:\sysmon\'</span>
+<span class="cmd">C:\sysmon\Sysmon64.exe</span> <span class="param">-accepteula</span> <span class="param">-i</span> <span class="str">C:\sysmon\sysmonconfig.xml</span>
+
+<span class="cmt"># Wazuh agent — point at SOC manager IP</span>
+<span class="cmd">Invoke-WebRequest</span> <span class="str">'https://packages.wazuh.com/4.x/windows/wazuh-agent-4.7.5-1.msi'</span> <span class="param">-OutFile</span> <span class="str">'wazuh-agent.msi'</span>
+<span class="cmd">msiexec.exe</span> /i wazuh-agent.msi /q <span class="flag">WAZUH_MANAGER='10.10.30.10'</span> WAZUH_REGISTRATION_SERVER=<span class="str">'10.10.30.10'</span>
+<span class="cmd">Start-Service</span> WazuhSvc</pre>
+          </div>
+
+          <div class="callout info">
+            <div class="callout-icon">◈</div>
+            <div class="callout-text"><strong>Why Sysmon-modular?</strong> Olaf Hartong's config maps cleanly to MITRE ATT&amp;CK technique IDs in the rule comments — every event already carries the technique it correlates to, which makes Wazuh rule-writing trivial. Default Sysmon configs (or worse, no Sysmon) generate too much noise to be useful for detection engineering.</div>
+          </div>
+
+          <h4>// Convert to Proxmox templates (linked-clone source)</h4>
+          <p class="phase-desc">Once both VMs have Sysmon + Wazuh agents installed and DC01/Win11 are joined to <code style="font-family:var(--mono);color:var(--green);">corp.local</code>, shut both down and convert to templates. Every future scenario is a linked clone — disk usage stays small.</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · proxmox host</div>
+            </div>
+<pre><span class="cmd">qm</span> shutdown <span class="flag">200</span> <span class="param">&amp;&amp;</span> <span class="cmd">qm</span> shutdown <span class="flag">201</span>
+<span class="cmd">qm</span> template <span class="flag">200</span>   <span class="cmt"># DC01 → template</span>
+<span class="cmd">qm</span> template <span class="flag">201</span>   <span class="cmt"># Win11 → template</span>
+
+<span class="cmt"># Spin a linked clone for a scenario (uses ~1 GB instead of 60 GB)</span>
+<span class="cmd">qm</span> clone <span class="flag">201</span> <span class="flag">301</span> <span class="param">--name</span> win11-scenario1 <span class="param">--full</span> 0</pre>
+          </div>
+
+          <div class="callout success">
+            <div class="callout-icon">✓</div>
+            <div class="callout-text"><strong>Day 2 done when:</strong> VM 200 (DC01) and VM 201 (Win11) appear as templates in the Proxmox UI (icon switches from VM to template), Sysmon is running on both (<code style="color:var(--green);">Get-Service Sysmon64</code> → Running), and the Wazuh agents register against the manager once Day 3 is online.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-number">03</div>
+        <div class="phase-content">
+          <div class="phase-title">Day 3 — Wazuh single-node</div>
+          <div class="phase-subtitle">// siem · indexer · agent enrollment</div>
+          <p class="phase-desc">Ubuntu 22.04 VM with 16 GB RAM (Wazuh's own minimum). Install all-in-one, then immediately tune the JVM heap down so it doesn't claim 8 GB by default and starve other VMs.</p>
+
+          <h4>// Create the Ubuntu 22.04 VM (SOC zone)</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · proxmox host</div>
+            </div>
+<pre><span class="cmt"># Grab the Ubuntu Server 22.04 ISO if not already present</span>
+<span class="cmd">cd</span> /var/lib/vz/template/iso/
+<span class="cmd">wget</span> https://releases.ubuntu.com/22.04/ubuntu-22.04.5-live-server-amd64.iso
+
+<span class="cmt"># Wazuh manager VM — 16 GB RAM, 80 GB disk, on SOC bridge (vmbr3)</span>
+<span class="cmd">qm</span> create <span class="flag">300</span> \
+  <span class="param">--name</span> wazuh-mgr \
+  <span class="param">--memory</span> 16384 <span class="param">--cores</span> 4 \
+  <span class="param">--net0</span> virtio,bridge=vmbr3 \
+  <span class="param">--scsihw</span> virtio-scsi-pci \
+  <span class="param">--scsi0</span> local-lvm:80 \
+  <span class="param">--ide2</span> local:iso/ubuntu-22.04.5-live-server-amd64.iso,media=cdrom \
+  <span class="param">--ostype</span> l26
+
+<span class="cmd">qm</span> start <span class="flag">300</span>
+<span class="cmt"># Step through the Ubuntu installer — accept defaults, set hostname=wazuh-mgr,</span>
+<span class="cmt"># tick "Install OpenSSH server", set a strong sudo user.</span>
+<span class="cmt"># Eject ISO after install: qm set 300 --ide2 none</span></pre>
+          </div>
+
+          <h4>// Static IP via netplan (SSH in via DHCP first to run this)</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">yaml · /etc/netplan/00-installer-config.yaml</div>
+            </div>
+<pre>network:
+  version: 2
+  ethernets:
+    ens18:
+      dhcp4: <span class="str">no</span>
+      addresses:
+        - <span class="flag">10.10.30.10/24</span>
+      routes:
+        - to: default
+          via: <span class="flag">10.10.30.1</span>
+      nameservers:
+        addresses: [10.10.30.1, 1.1.1.1]</pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · wazuh-mgr</div>
+            </div>
+<pre><span class="cmd">sudo</span> netplan apply
+<span class="cmd">ip</span> <span class="param">-br</span> a       <span class="cmt"># confirm 10.10.30.10/24 is bound</span>
+<span class="cmd">ping</span> <span class="param">-c2</span> 8.8.8.8 <span class="cmt"># confirm egress (pfSense outbound NAT in action)</span></pre>
+          </div>
+
+          <h4>// Install Wazuh AIO</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · ubuntu 22.04</div>
+            </div>
+<pre><span class="cmt"># Static IP on SOC zone first (10.10.30.10)</span>
+<span class="cmd">curl</span> <span class="param">-sO</span> https://packages.wazuh.com/4.7/wazuh-install.sh
+<span class="cmd">sudo</span> bash wazuh-install.sh <span class="param">-a</span>
+
+<span class="cmt"># Save credentials from /tmp/wazuh-install-files.tar:</span>
+<span class="cmt">#   admin (dashboard)  + wazuh-wui (api)</span></pre>
+          </div>
+
+          <div class="callout info">
+            <div class="callout-icon">◈</div>
+            <div class="callout-text"><strong>Extract creds + first dashboard login:</strong> The installer drops <code>/tmp/wazuh-install-files.tar</code> on the manager host. Pull the admin password with:
+              <span style="display:block;font-family:var(--mono);color:var(--green);margin-top:0.4rem;">sudo tar -O -xf /tmp/wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt | grep -A1 'admin'</span>
+              Then browse to <code>https://10.10.30.10</code> from any zone with rules permitting it (today: from a temp LXC on vmbr3, or from the home LAN once the WAN-side admin rule is in place). Accept the self-signed cert, log in as <strong>admin / &lt;password&gt;</strong>.</div>
+          </div>
+
+          <h4>// JVM tuning — drop the indexer to 4 GB heap</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · wazuh manager</div>
+            </div>
+<pre><span class="cmd">sudo</span> sed <span class="param">-i</span> <span class="str">'s/^-Xms.*/-Xms4g/'</span> /etc/wazuh-indexer/jvm.options
+<span class="cmd">sudo</span> sed <span class="param">-i</span> <span class="str">'s/^-Xmx.*/-Xmx4g/'</span> /etc/wazuh-indexer/jvm.options
+
+<span class="cmt"># Cap the dashboard too — default is unbounded</span>
+<span class="cmd">sudo</span> sed <span class="param">-i</span> <span class="str">'s/^-Xms.*/-Xms512m/'</span> /etc/wazuh-dashboard/jvm.options
+<span class="cmd">sudo</span> sed <span class="param">-i</span> <span class="str">'s/^-Xmx.*/-Xmx1g/'</span>   /etc/wazuh-dashboard/jvm.options
+
+<span class="cmd">sudo</span> systemctl restart wazuh-indexer wazuh-dashboard</pre>
+          </div>
+
+          <h4>// 14-day retention via ISM policy</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · wazuh manager</div>
+            </div>
+<pre><span class="cmd">curl</span> <span class="param">-k</span> <span class="param">-X</span> PUT <span class="str">"https://localhost:9200/_plugins/_ism/policies/wazuh-rollover"</span> \
+  <span class="param">-u</span> admin:<span class="flag">&lt;PASSWORD&gt;</span> <span class="param">-H</span> <span class="str">'Content-Type: application/json'</span> <span class="param">-d</span> <span class="str">'@-'</span> <span class="param">&lt;&lt;</span><span class="str">'EOF'</span>
+{
+  <span class="str">"policy"</span>: {
+    <span class="str">"description"</span>: <span class="str">"Delete wazuh-alerts older than 14 days"</span>,
+    <span class="str">"default_state"</span>: <span class="str">"hot"</span>,
+    <span class="str">"states"</span>: [
+      {<span class="str">"name"</span>:<span class="str">"hot"</span>,<span class="str">"actions"</span>:[],<span class="str">"transitions"</span>:[{<span class="str">"state_name"</span>:<span class="str">"delete"</span>,<span class="str">"conditions"</span>:{<span class="str">"min_index_age"</span>:<span class="str">"14d"</span>}}]},
+      {<span class="str">"name"</span>:<span class="str">"delete"</span>,<span class="str">"actions"</span>:[{<span class="str">"delete"</span>:{}}],<span class="str">"transitions"</span>:[]}
+    ],
+    <span class="str">"ism_template"</span>: [{<span class="str">"index_patterns"</span>:[<span class="str">"wazuh-alerts-*"</span>],<span class="str">"priority"</span>:100}]
+  }
+}
+EOF</pre>
+          </div>
+
+          <h4>// Disable the modules you don't need</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">xml · /var/ossec/etc/ossec.conf</div>
+            </div>
+<pre><span class="cmt">&lt;!-- shave ~1 GB by turning off rootcheck and CIS-CAT scans --&gt;</span>
+&lt;<span class="cmd">rootcheck</span>&gt;
+  &lt;<span class="param">disabled</span>&gt;<span class="str">yes</span>&lt;/<span class="param">disabled</span>&gt;
+&lt;/<span class="cmd">rootcheck</span>&gt;
+
+&lt;<span class="cmd">wodle</span> name=<span class="str">"cis-cat"</span>&gt;
+  &lt;<span class="param">disabled</span>&gt;<span class="str">yes</span>&lt;/<span class="param">disabled</span>&gt;
+&lt;/<span class="cmd">wodle</span>&gt;
+
+&lt;<span class="cmt">!-- keep vulnerability detector — useful for the loop --</span>&gt;
+&lt;<span class="cmd">vulnerability-detector</span>&gt;
+  &lt;<span class="param">enabled</span>&gt;<span class="str">yes</span>&lt;/<span class="param">enabled</span>&gt;
+  &lt;<span class="param">interval</span>&gt;<span class="str">12h</span>&lt;/<span class="param">interval</span>&gt;
+&lt;/<span class="cmd">vulnerability-detector</span>&gt;</pre>
+          </div>
+
+          <div class="callout success">
+            <div class="callout-icon">✓</div>
+            <div class="callout-text"><strong>Day 3 done when:</strong> DC01 and Win11 agents show <code style="color:var(--green);">Active</code> on the dashboard, Sysmon Event IDs 1, 3, 7, 8, 10, 11, 13, 22 are all landing, and total Wazuh VM RSS is under 12 GB (check with <code style="color:var(--green);">free -h</code>).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-number">04</div>
+        <div class="phase-content">
+          <div class="phase-title">Day 4 — Caldera + first technique</div>
+          <div class="phase-subtitle">// adversary emulation · attack telemetry</div>
+          <p class="phase-desc">Caldera as an LXC in the Attacker zone, then the first end-to-end run: <code style="font-family:var(--mono);color:var(--orange);">T1003.001</code> (LSASS memory dump) detonated against Win11 from the attacker side. Watch Wazuh fire — even before custom rules, the built-in 61603 (Sysmon ProcessAccess) will land.</p>
+
+          <h4>// Caldera LXC</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · proxmox</div>
+            </div>
+<pre><span class="cmd">pct</span> create <span class="flag">110</span> local:vztmpl/ubuntu-22.04-standard.tar.zst \
+  <span class="param">--hostname</span> caldera \
+  <span class="param">--memory</span> 512 <span class="param">--cores</span> 2 \
+  <span class="param">--net0</span> name=eth0,bridge=vmbr1,ip=dhcp \
+  <span class="param">--rootfs</span> local-lvm:8 \
+  <span class="param">--features</span> nesting=1 \
+  <span class="param">--unprivileged</span> 1
+
+<span class="cmd">pct</span> start <span class="flag">110</span>
+<span class="cmt"># Caldera needs python + Node.js for the GUI build step (npm run build during first run)</span>
+<span class="cmd">pct</span> exec <span class="flag">110</span> <span class="param">--</span> bash <span class="param">-c</span> <span class="str">'apt update &amp;&amp; apt install -y python3 python3-pip git nodejs npm'</span>
+<span class="cmd">pct</span> exec <span class="flag">110</span> <span class="param">--</span> bash <span class="param">-c</span> <span class="str">'cd /opt &amp;&amp; git clone https://github.com/mitre/caldera.git --recursive'</span>
+<span class="cmd">pct</span> exec <span class="flag">110</span> <span class="param">--</span> bash <span class="param">-c</span> <span class="str">'cd /opt/caldera &amp;&amp; pip3 install -r requirements.txt'</span>
+
+<span class="cmt"># Run persistent — nohup detaches from SSH, log to file. (Bare `&amp;` dies when SSH exits.)</span>
+<span class="cmd">pct</span> exec <span class="flag">110</span> <span class="param">--</span> bash <span class="param">-c</span> <span class="str">'cd /opt/caldera &amp;&amp; nohup python3 server.py --insecure --build &gt; /var/log/caldera.log 2&gt;&amp;1 &amp;'</span>
+
+<span class="cmt"># First boot does the npm build — takes 3–5 min. Tail the log to watch:</span>
+<span class="cmt">#   pct exec 110 -- tail -f /var/log/caldera.log</span>
+<span class="cmt"># Dashboard at http://&lt;caldera-ip&gt;:8888  default: admin / admin</span></pre>
+          </div>
+
+          <h4>// First atomic test — run on Win11 directly</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">powershell · win11 (admin)</div>
+            </div>
+<pre><span class="cmt"># Disable Defender real-time protection (lab only — re-enable when done)</span>
+<span class="cmd">Set-MpPreference</span> <span class="param">-DisableRealtimeMonitoring</span> <span class="flag">$true</span>
+
+<span class="cmt"># Install Atomic Red Team + atomics library</span>
+<span class="cmd">IEX</span> (<span class="cmd">IWR</span> <span class="str">'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicredteam.ps1'</span> <span class="param">-UseBasicParsing</span>)
+<span class="cmd">Install-AtomicRedTeam</span> <span class="param">-getAtomics</span>
+
+<span class="cmt"># T1003.001 #1 = comsvcs.dll MiniDump method</span>
+<span class="cmd">Invoke-AtomicTest</span> <span class="flag">T1003.001</span> <span class="param">-TestNumbers</span> 1 <span class="param">-GetPrereqs</span>
+<span class="cmd">Invoke-AtomicTest</span> <span class="flag">T1003.001</span> <span class="param">-TestNumbers</span> 1
+
+<span class="cmt"># Cleanup — removes any artifacts the atomic dropped on disk</span>
+<span class="cmd">Invoke-AtomicTest</span> <span class="flag">T1003.001</span> <span class="param">-TestNumbers</span> 1 <span class="param">-Cleanup</span></pre>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">⚠</div>
+            <div class="callout-text"><strong>Defender will block this.</strong> Disable real-time protection on Win11 for the test, or add the atomics directory to the exclusion list. This is a lab — production telemetry posture is intentionally reduced so you can study what the attacker did, not what AV blocked.</div>
+          </div>
+
+          <h4>// Verify the fire in Wazuh</h4>
+          <p class="phase-desc">Open the dashboard → Threat hunting → filter <code style="font-family:var(--mono);color:var(--green);">rule.id:61603 AND data.win.eventdata.targetImage:*lsass.exe</code>. You should see ~3–6 events from the comsvcs run, with <code style="font-family:var(--mono);color:var(--orange);">grantedAccess</code> values like <code style="font-family:var(--mono);color:var(--orange);">0x1010</code>, <code style="font-family:var(--mono);color:var(--orange);">0x1410</code>, or <code style="font-family:var(--mono);color:var(--orange);">0x143a</code>. That's the credential-dump access mask pattern. Day 5 turns this into a high-confidence custom rule.</p>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-number">05</div>
+        <div class="phase-content">
+          <div class="phase-title">Day 5 — close the loop</div>
+          <div class="phase-subtitle">// custom detection · iterate · validate</div>
+          <p class="phase-desc">Write a custom Wazuh rule for T1003.001, restart the manager, re-run the same atomic test, confirm the new rule fires at the higher severity. From here on, every new technique you study in CPTS prep maps to one of these loops.</p>
+
+          <h4>// /var/ossec/etc/rules/local_rules.xml</h4>
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">xml · wazuh manager</div>
+            </div>
+<pre>&lt;<span class="cmd">group</span> name=<span class="str">"windows,sysmon,attack,"</span>&gt;
+
+  &lt;<span class="cmd">rule</span> id=<span class="str">"100201"</span> level=<span class="str">"12"</span>&gt;
+    &lt;<span class="param">if_sid</span>&gt;<span class="str">61603</span>&lt;/<span class="param">if_sid</span>&gt;
+    &lt;<span class="param">field</span> name=<span class="str">"win.eventdata.targetImage"</span> type=<span class="str">"pcre2"</span>&gt;<span class="str">(?i)\\\\lsass\\.exe$</span>&lt;/<span class="param">field</span>&gt;
+    &lt;<span class="param">field</span> name=<span class="str">"win.eventdata.grantedAccess"</span> type=<span class="str">"pcre2"</span>&gt;<span class="str">^0x(1010|1410|143a)$</span>&lt;/<span class="param">field</span>&gt;
+    &lt;<span class="param">description</span>&gt;<span class="str">T1003.001: Possible LSASS memory dump via suspicious GrantedAccess</span>&lt;/<span class="param">description</span>&gt;
+    &lt;<span class="param">mitre</span>&gt;
+      &lt;<span class="param">id</span>&gt;<span class="str">T1003.001</span>&lt;/<span class="param">id</span>&gt;
+    &lt;/<span class="param">mitre</span>&gt;
+    &lt;<span class="param">group</span>&gt;<span class="str">credential_access,</span>&lt;/<span class="param">group</span>&gt;
+  &lt;/<span class="cmd">rule</span>&gt;
+
+&lt;/<span class="cmd">group</span>&gt;</pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <div class="code-lang">bash · wazuh manager</div>
+            </div>
+<pre><span class="cmt"># 1. File ownership + perms — manager won't load if these are wrong</span>
+<span class="cmd">sudo</span> chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
+<span class="cmd">sudo</span> chmod 660       /var/ossec/etc/rules/local_rules.xml
+
+<span class="cmt"># 2. Syntax check before reload — pipe a known-bad event through the logtest engine</span>
+<span class="cmt">#    If the new rule has a regex error, this complains BEFORE you restart the manager.</span>
+<span class="cmd">sudo</span> /var/ossec/bin/wazuh-logtest
+
+<span class="cmt"># 3. Restart + tail the log to catch parse errors as they happen</span>
+<span class="cmd">sudo</span> systemctl restart wazuh-manager
+<span class="cmd">sudo</span> tail <span class="param">-f</span> /var/ossec/logs/ossec.log
+<span class="cmt">#   Look for: 'Loaded local_rules.xml' and zero 'ERROR' lines around the restart timestamp.</span>
+
+<span class="cmt"># 4. Re-run on Win11, then filter dashboard by rule.id:100201 — should fire at level 12.</span>
+<span class="cmt">#    Invoke-AtomicTest T1003.001 -TestNumbers 1</span></pre>
+          </div>
+
+          <div class="callout success">
+            <div class="callout-icon">✓</div>
+            <div class="callout-text"><strong>Loop closed.</strong> You now have: technique → atomic test → Sysmon event → built-in rule fires (low fidelity) → custom rule fires (high fidelity, MITRE-tagged). Repeat for every CPTS-relevant technique. The detection mapping table in section 06 lists the next eight to work through.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="pfsense">
+  <div class="wrapper">
+    <div class="section-label">// 04 — PFSENSE RULESET</div>
+    <h2 class="section-title">Aliases first, then <span class="accent">explicit allows</span></h2>
+
+    <p class="lead">pfSense was installed and configured during <strong>Day 1</strong> above (interfaces assigned, IPs set, web GUI online). This section adds the <strong>firewall rule layer</strong> on top of that — rules are evaluated <strong>top-down, first-match-wins</strong> per interface. The pattern below uses three network aliases plus one toggle alias for engagement gating, then explicit allows in priority order with a default-deny implicit at the bottom.</p>
+
+
+    <h4>// Aliases (Firewall → Aliases)</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Type</th><th>Content</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td class="warn">ATTACK_net</td><td>Network</td><td class="mono-val">10.10.10.0/24</td><td>Source matching for attacker zone</td></tr>
+          <tr><td class="highlight">CORP_net</td><td>Network</td><td class="mono-val">10.10.20.0/24</td><td>Destination for attack flows</td></tr>
+          <tr><td class="info">SOC_net</td><td>Network</td><td class="mono-val">10.10.30.0/24</td><td>Destination for telemetry only</td></tr>
+          <tr><td class="info">WAZUH_mgr</td><td>Host</td><td class="mono-val">10.10.30.10</td><td>Single SOC node — agent push target</td></tr>
+          <tr><td class="warn">ENGAGEMENT</td><td>Host</td><td class="mono-val">empty (toggle)</td><td>Gate for ATTACK→CORP. Add own IP to enable.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">// ATTACKER interface</div><div class="divider-line"></div></div>
+    <div class="rule-list">
+      <div class="rule-row head"><div>#</div><div>Action</div><div>Source</div><div>Destination</div><div>Port</div><div>Note</div></div>
+      <div class="rule-row"><div class="num">1</div><div class="block">block</div><div class="src">ATTACK_net</div><div class="dst">SOC_net</div><div class="port">any</div><div class="note">SOC is sacred</div></div>
+      <div class="rule-row"><div class="num">2</div><div class="pass">pass</div><div class="src">ENGAGEMENT</div><div class="dst">CORP_net</div><div class="port">any</div><div class="note">toggle — add own IP to enable</div></div>
+      <div class="rule-row"><div class="num">3</div><div class="block">block</div><div class="src">ATTACK_net</div><div class="dst">CORP_net</div><div class="port">any</div><div class="note">default deny when not engaged</div></div>
+      <div class="rule-row"><div class="num">4</div><div class="pass">pass</div><div class="src">ATTACK_net</div><div class="dst">! RFC1918</div><div class="port">any</div><div class="note">internet egress only</div></div>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">// CORP interface</div><div class="divider-line"></div></div>
+    <div class="rule-list">
+      <div class="rule-row head"><div>#</div><div>Action</div><div>Source</div><div>Destination</div><div>Port</div><div>Note</div></div>
+      <div class="rule-row"><div class="num">1</div><div class="pass">pass</div><div class="src">CORP_net</div><div class="dst">WAZUH_mgr</div><div class="port">1514 t/u</div><div class="note">agent push (telemetry)</div></div>
+      <div class="rule-row"><div class="num">2</div><div class="pass">pass</div><div class="src">CORP_net</div><div class="dst">WAZUH_mgr</div><div class="port">1515 tcp</div><div class="note">agent enrollment</div></div>
+      <div class="rule-row"><div class="num">3</div><div class="pass">pass</div><div class="src">CORP_net</div><div class="dst">WAZUH_mgr</div><div class="port">55000 tcp</div><div class="note">api (optional)</div></div>
+      <div class="rule-row"><div class="num">4</div><div class="block">block</div><div class="src">CORP_net</div><div class="dst">SOC_net</div><div class="port">any</div><div class="note">no other SOC access</div></div>
+      <div class="rule-row"><div class="num">5</div><div class="block">block</div><div class="src">CORP_net</div><div class="dst">ATTACK_net</div><div class="port">any</div><div class="note">no return to attacker</div></div>
+      <div class="rule-row"><div class="num">6</div><div class="pass">pass</div><div class="src">CORP_net</div><div class="dst">! RFC1918</div><div class="port">any</div><div class="note">internet — toggle per scenario</div></div>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">// SOC interface</div><div class="divider-line"></div></div>
+    <div class="rule-list">
+      <div class="rule-row head"><div>#</div><div>Action</div><div>Source</div><div>Destination</div><div>Port</div><div>Note</div></div>
+      <div class="rule-row"><div class="num">1</div><div class="block">block</div><div class="src">SOC_net</div><div class="dst">CORP_net</div><div class="port">any</div><div class="note">one-way telemetry</div></div>
+      <div class="rule-row"><div class="num">2</div><div class="block">block</div><div class="src">SOC_net</div><div class="dst">ATTACK_net</div><div class="port">any</div><div class="note">never</div></div>
+      <div class="rule-row"><div class="num">3</div><div class="pass">pass</div><div class="src">SOC_net</div><div class="dst">! RFC1918</div><div class="port">any</div><div class="note">threat-intel + updates</div></div>
+    </div>
+
+    <h4>// Floating rules (apply across all interfaces)</h4>
+    <div class="rule-list">
+      <div class="rule-row head"><div>#</div><div>Action</div><div>Source</div><div>Destination</div><div>Port</div><div>Note</div></div>
+      <div class="rule-row"><div class="num">1</div><div class="pass">pass</div><div class="src">any</div><div class="dst">any</div><div class="port">echo-req</div><div class="note">ICMP allowed for troubleshooting</div></div>
+      <div class="rule-row"><div class="num">2</div><div class="block">log+block</div><div class="src">RFC1918</div><div class="dst">RFC1918</div><div class="port">any</div><div class="note">catch-all log of inter-zone attempts</div></div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">◈</div>
+      <div class="callout-text"><strong>Engagement gate workflow:</strong> When you start a scenario, add your Kali's IP to the <code style="color:var(--cyan);">ENGAGEMENT</code> alias (Firewall → Aliases → ENGAGEMENT → +). Rule 2 on the ATTACKER interface now matches and ATTACK→CORP is open. When done, remove the entry — and the floating rule 2 catches any leftover beacons in the log so you can see what the C2 was still trying to do.</div>
+    </div>
+  </div>
+</section>
+
+<section id="wazuh">
+  <div class="wrapper">
+    <div class="section-label">// 05 — WAZUH TUNING</div>
+    <h2 class="section-title">Stay under <span class="accent">12 GB</span></h2>
+
+    <p class="lead">Wazuh's installer assumes a dedicated VM with abundant RAM. On a 32 GB host with a full lab around it, you need to push back on three things: <strong>OpenSearch heap</strong> (default eats half of system RAM), <strong>retention</strong> (defaults to forever), and <strong>modules you don't actually use</strong>. Together these claw back ~6 GB.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Knob</th><th>Default</th><th>Tuned</th><th>Saved</th></tr></thead>
+        <tbody>
+          <tr><td>wazuh-indexer Xmx (OpenSearch heap)</td><td class="danger">8 G</td><td class="highlight">4 G</td><td class="highlight">~4 G</td></tr>
+          <tr><td>wazuh-dashboard Xmx</td><td class="warn">2 G</td><td class="highlight">1 G</td><td class="highlight">~1 G</td></tr>
+          <tr><td>Retention (ISM policy)</td><td class="danger">unbounded</td><td class="highlight">14 d</td><td>disk + heap pressure</td></tr>
+          <tr><td>rootcheck</td><td class="warn">enabled</td><td class="highlight">disabled</td><td class="highlight">~300 M</td></tr>
+          <tr><td>wodle: cis-cat</td><td class="warn">enabled</td><td class="highlight">disabled</td><td class="highlight">~250 M</td></tr>
+          <tr><td>vulnerability-detector</td><td class="warn">on, hourly</td><td class="highlight">on, 12 h</td><td>CPU spikes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>// Validation — should run cleanly under 12 GB</h4>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-lang">bash · wazuh manager</div>
+      </div>
+<pre><span class="cmt"># total Wazuh stack memory after warm-up</span>
+<span class="cmd">ps</span> <span class="param">-o</span> rss,cmd <span class="param">-C</span> java,ossec-analysisd,wazuh-modulesd \
+  | <span class="cmd">awk</span> <span class="str">'{sum+=$1} END {printf "%.1f GB\n", sum/1024/1024}'</span>
+
+<span class="cmt"># should print: ~10.5 GB after a few hours of agent traffic</span></pre>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠</div>
+      <div class="callout-text"><strong>If the indexer crashes with OOM,</strong> it's almost always retention. Run <code style="color:var(--orange);">curl -sk -u admin:&lt;PW&gt; https://localhost:9200/_cat/indices/wazuh-*?h=index,docs.count,store.size&amp;v</code> — if you see indices older than 14 days, the ISM policy hasn't applied. Re-PUT the policy and force-rollover with <code style="color:var(--orange);">_plugins/_ism/change_policy/wazuh-alerts-*</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section id="loop">
+  <div class="wrapper">
+    <div class="section-label">// 06 — DETECTION LOOP</div>
+    <h2 class="section-title">Eight techniques to <span class="accent">work through</span></h2>
+
+    <p class="lead">Once the loop works for T1003.001, replicate it across the techniques every CPTS/OSCP candidate needs to recognize from the defender's side. Each row maps one MITRE technique to the Sysmon event ID it generates, the existing Wazuh rule that catches it (if any), and what to look for to write a higher-fidelity custom rule.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Technique</th>
+            <th>Atomic Test</th>
+            <th>Sysmon EID</th>
+            <th>Built-in Rule</th>
+            <th>Custom Tuning Hint</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="warn">T1003.001</td>
+            <td>LSASS comsvcs MiniDump</td>
+            <td class="mono-val">10</td>
+            <td class="info">61603</td>
+            <td>grantedAccess in (0x1010, 0x1410, 0x143a)</td>
+          </tr>
+          <tr>
+            <td class="warn">T1558.003</td>
+            <td>Rubeus Kerberoast</td>
+            <td class="mono-val">4769 (DC)</td>
+            <td class="info">60103</td>
+            <td>TicketEncryptionType = 0x17 (RC4) on multiple SPNs &lt; 60s</td>
+          </tr>
+          <tr>
+            <td class="warn">T1059.001</td>
+            <td>Encoded PowerShell</td>
+            <td class="mono-val">1 + 4104</td>
+            <td class="info">91802</td>
+            <td>CommandLine matches <code>-e[ncodedcommand]?</code> or <code>FromBase64String</code></td>
+          </tr>
+          <tr>
+            <td class="warn">T1547.001</td>
+            <td>Run key persistence</td>
+            <td class="mono-val">13</td>
+            <td class="info">92038</td>
+            <td>TargetObject ends with <code>\Run\</code> or <code>\RunOnce\</code></td>
+          </tr>
+          <tr>
+            <td class="warn">T1078.002</td>
+            <td>Domain account abuse</td>
+            <td class="mono-val">4624 type 9</td>
+            <td class="info">60106</td>
+            <td>logonType=9 + IpAddress not in CORP_net</td>
+          </tr>
+          <tr>
+            <td class="warn">T1218.011</td>
+            <td>Rundll32 LOLBin</td>
+            <td class="mono-val">1</td>
+            <td class="info">92046</td>
+            <td>parent ∉ {explorer, services} AND CommandLine has comma-separated DLL,export</td>
+          </tr>
+          <tr>
+            <td class="warn">T1021.002</td>
+            <td>Admin SMB lateral</td>
+            <td class="mono-val">3 + 4624 type 3</td>
+            <td class="info">60106</td>
+            <td>destPort=445 + sourceIp ∈ ATTACK_net + TargetUserName admin</td>
+          </tr>
+          <tr>
+            <td class="warn">T1110.003</td>
+            <td>Password spray</td>
+            <td class="mono-val">4625</td>
+            <td class="info">60204</td>
+            <td>≥ 5 distinct TargetUserName from same IP in 10 min, status 0xC000006A</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">// summary timeline</div><div class="divider-line"></div></div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-step">DAY 1</div>
+        <div class="tl-action">Bridges + pfSense</div>
+        <div class="tl-result">→ three internal subnets routing through pfSense</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">DAY 2</div>
+        <div class="tl-action">DC01 + Win11 templates with Sysmon-modular + Wazuh agent</div>
+        <div class="tl-result">→ corp.local forest, snapshot-based clones</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">DAY 3</div>
+        <div class="tl-action">Wazuh single-node, JVM tuned, 14-day retention</div>
+        <div class="tl-result">→ Sysmon EIDs landing, stack under 12 GB</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">DAY 4</div>
+        <div class="tl-action">Caldera LXC + first T1003.001 atomic test</div>
+        <div class="tl-result">→ built-in rule 61603 fires on LSASS access</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">DAY 5</div>
+        <div class="tl-action">Custom rule 100201, MITRE-tagged, level 12</div>
+        <div class="tl-result">→ purple loop closed end-to-end</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-step">WEEK 2+</div>
+        <div class="tl-action">Eight-technique mapping (Kerberoast, PowerShell, lateral, persistence…)</div>
+        <div class="tl-result">→ portfolio detection rule set + writeups</div>
+      </div>
+    </div>
+
+    <h3>// Key <span class="accent">takeaways</span></h3>
+    <div class="takeaways-grid">
+      <div class="takeaway-card">
+        <div class="takeaway-num">// 01</div>
+        <div class="takeaway-title">BRIDGES &gt; VLANS</div>
+        <div class="takeaway-desc">On a single-NIC laptop, internal-only Linux bridges with bridge-ports none give you the same isolation as VLAN tagging without the trunk-config failure modes.</div>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-num">// 02</div>
+        <div class="takeaway-title">LXC THE SUPPORTING CAST</div>
+        <div class="takeaway-desc">Caldera, Sliver, Velociraptor, Suricata, vuln Linux — all Python/Go/PHP services that run fine in containers. Saves ~3 GB total over running each as a VM.</div>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-num">// 03</div>
+        <div class="takeaway-title">TEMPLATES + LINKED CLONES</div>
+        <div class="takeaway-desc">Build the Sysmon + Wazuh-agent stack into the Win11 base once, snapshot, then clone per scenario. 30-second fresh victims with no template drift.</div>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-num">// 04</div>
+        <div class="takeaway-title">PROFILES, NOT 24/7</div>
+        <div class="takeaway-desc">Three operating profiles — detect-tune, web-pentest, ad-attack — fit comfortably with headroom. Full lab is for integration runs only, not daily use.</div>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-num">// 05</div>
+        <div class="takeaway-title">ENGAGEMENT GATE</div>
+        <div class="takeaway-desc">A single pfSense alias (ENGAGEMENT) controls whether the attacker zone can reach corp. Adding/removing your IP becomes the explicit start/stop signal for a scenario.</div>
+      </div>
+      <div class="takeaway-card">
+        <div class="takeaway-num">// 06</div>
+        <div class="takeaway-title">SYSMON-MODULAR EARNS ITS RAM</div>
+        <div class="takeaway-desc">Olaf Hartong's config tags every event with the MITRE technique it correlates to. Custom rule writing becomes mostly mapping technique → field → severity, not log archaeology.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="ft-logo">UNIMATRIX // PURPLE-TEAM-LAB</div>
+  <p>Build guide · Proxmox · pfSense · Wazuh · MITRE ATT&amp;CK</p>
+</footer>
+
+<script>
+const observe = (selector, threshold = 0.15) => {
+  const els = document.querySelectorAll(selector);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold });
+  els.forEach(el => io.observe(el));
+};
+observe('section');
+observe('.phase', 0.1);
+observe('.tl-item', 0.1);
+document.querySelectorAll('.phase').forEach((el, i) => {
+  el.style.transitionDelay = `${(i % 4) * 0.1}s`;
+});
+document.querySelectorAll('.tl-item').forEach((el, i) => {
+  el.style.transitionDelay = `${i * 0.08}s`;
+});
+</script>
+
+</body>
+</html>
